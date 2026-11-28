@@ -167,14 +167,7 @@ export async function FilmPageView({ params }: Params) {
           {/* 1. Overview: what it is, and the three things you can do. */}
           <section className="film-overview" aria-labelledby="film-title">
             {/* The title shows in the breadcrumb above the poster; the heading stays for screen readers and search. */}
-            {film.logo_url ? (
-              <h1 className="film-logo-title" id="film-title">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={film.logo_url} alt={film.title} />
-              </h1>
-            ) : (
-              <h1 className="visually-hidden" id="film-title">{film.title}</h1>
-            )}
+            <h1 className="visually-hidden" id="film-title">{film.title}</h1>
 
 
             <div className="film-actions">

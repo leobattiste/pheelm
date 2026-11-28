@@ -3659,5 +3659,3 @@ html:root:root:root:root:root:root .motw-grid .film-card-title { overflow: visib
 .motw-grid .film-card-title::before { content: "Movie of the week"; display: block; line-height: 1.3; margin-bottom: var(--space-4); color: var(--muted); font-size: var(--t-sm); font-weight: 400; letter-spacing: 0; line-height: 1.3; }
 .motw-grid .film-card-meta, .motw-grid .film-card-year { color: var(--ink); font-size: var(--t-sm); }
 .motw-grid .film-card-logo { display: block; max-width: min(72%, 280px); max-height: 84px; width: auto; height: auto; object-fit: contain; object-position: left center; }
-.film-logo-title { line-height: 0; margin-bottom: var(--space-16); }
-.film-logo-title img { display: block; max-width: min(72%, 300px); max-height: 96px; width: auto; height: auto; object-fit: contain; object-position: left center; }
