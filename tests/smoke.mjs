@@ -57,7 +57,10 @@ await check("a film page opens with its title and menu", async () => {
   const href = await page.$eval(".film-grid a[href^='/films/']", (a) => a.getAttribute("href"));
   const res = await page.goto(BASE + href, { waitUntil: "networkidle" });
   expect(res?.ok(), `status ${res?.status()}`);
-  expect(await page.isVisible(".film-title"), "no title");
+  // The title shows in the breadcrumb; the h1 carries it for screen readers and search.
+  const heading = (await page.textContent("h1#film-title"))?.trim();
+  expect(heading, "no title heading");
+  expect((await page.textContent(".crumbs [aria-current=page]"))?.trim() === heading, "breadcrumb doesn't show the title");
   await page.click(".film-actions .more-button");
   await page.waitForSelector(".film-actions .more-panel[data-open] >> text=Give feedback", { timeout: 3000 });
 });

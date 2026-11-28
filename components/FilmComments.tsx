@@ -87,7 +87,7 @@ export default function FilmComments({ filmId, filmTitle }: { filmId: string; fi
         <section className="comments" aria-label="Discussions">
           <div className="comments-head"><h2>Discussions</h2></div>
           <p className="comments-empty" role="status">
-            Comments didn&apos;t load.{" "}
+            Discussions didn&apos;t load.{" "}
             <button type="button" className="link-button" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
           </p>
         </section>

@@ -61,12 +61,24 @@ async function build(force: boolean): Promise<SnapshotResult> {
 }
 
 /**
- * After an admin save or a worker's change, rebuild the snapshot once the response has gone.
- * Until it lands, servers read the tables directly, so the change shows straight away.
+ * After an admin save or a worker's change, get the snapshot rebuilt. Until it lands, servers read
+ * the tables directly, so the change shows straight away.
+ *
+ * The rebuild reads the whole catalog (~90 requests). Run here, it shared the caller's time limit:
+ * the jobs worker (60 s) works ~50 s and was then killed partway through the rebuild. So the
+ * database is asked to hand it to /api/internal/catalog-snapshot, which has 300 s
+ * (request_catalog_snapshot, through pg_net; it returns at once). Only if that call fails, such as
+ * before its migration has run, is the rebuild done here as before.
  */
 export function queueCatalogSnapshot() {
   after(async () => {
     try {
+      const admin = serviceClient();
+      if (admin) {
+        const { error } = await admin.rpc("request_catalog_snapshot");
+        if (!error) return;
+        console.warn(`⚠ Could not hand off the snapshot rebuild (${error.message}); rebuilding here.`);
+      }
       await rebuildCatalogSnapshot();
     } catch (e) {
       console.error(`⚠ Catalog snapshot rebuild failed: ${e instanceof Error ? e.message : e}`);

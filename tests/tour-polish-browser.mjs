@@ -12,7 +12,7 @@ try {
   const counts = [];
   await context.route('**/rest/v1/rpc/tour_count', (route) => { counts.push(route.request().postDataJSON()); route.fulfill({ status: 204, body: '' }); });
   const page = await context.newPage();
-  await page.goto(`${base}/help`, { waitUntil: 'networkidle' });
+  await page.goto(`${base}/help`, { waitUntil: 'load' });
 
   // Nothing opens by itself while the visitor is just looking (the idle fallback is much later).
   await page.waitForTimeout(3500);
@@ -36,7 +36,7 @@ try {
 
   // Tapping the highlighted menu item goes to the next step and does not leave the page.
   const url = page.url();
-  await page.locator('.tab-bar [aria-label^="Films"]').first().click();
+  await page.locator('.tab-bar [aria-label^="Explore"]').first().click();
   assert.match(await page.locator('.tour-count').innerText(), /2 of 5/);
   assert.equal(page.url(), url, 'still on the same page');
 
