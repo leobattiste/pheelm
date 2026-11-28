@@ -70,7 +70,7 @@ try {
   // 2. The comments read never answers: "Try again" appears, and works once the read answers.
   {
     const { page, errors } = await open({ comments: 'hang' });
-    await page.getByText('Loading comments…').waitFor();
+    await page.getByText('Loading discussions…').waitFor();
     await page.getByRole('button', { name: 'Try again' }).waitFor({ timeout: 16000 });
     await page.evaluate(() => { window.mode.recovered = true; });
     await page.getByRole('button', { name: 'Try again' }).click();

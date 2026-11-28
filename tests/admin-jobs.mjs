@@ -9,7 +9,7 @@ import ts from 'typescript';
 
 const root = resolve(import.meta.dirname, '..');
 const source = ts.transpileModule(readFileSync(resolve(root, 'lib/jobs.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-const stub = { 'server-only': {}, '@/lib/awards': { refreshAwardsBatch: async () => ({ updated: [], failed: 0 }) }, '@/lib/import': { fillPerson: async () => true, importFilm: async () => '', refreshCredits: async () => 0 }, '@/lib/tmdb': { getWatch: async () => [] } };
+const stub = { 'server-only': {}, '@/lib/awards': { refreshAwardsBatch: async () => ({ updated: [], failed: 0 }) }, '@/lib/import': { fillPerson: async () => true, importFilm: async () => '', refreshCredits: async () => 0 }, '@/lib/tmdb': { getWatch: async () => [] }, '@/lib/extras': { fillExtras: async () => false } };
 const module = { exports: {} };
 new Function('module', 'exports', 'require', source)(module, module.exports, (id) => { if (id in stub) return stub[id]; throw Error('Unexpected import ' + id); });
 const { JOBS, runJobs } = module.exports;
