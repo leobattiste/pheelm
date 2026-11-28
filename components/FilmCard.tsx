@@ -13,7 +13,7 @@ import QuickSave from "./QuickSave";
  * list view, where the extra columns (country, running time) show as a row for scanning.
  */
 /** posterOnly: just the poster, with the title and director as the link's label. */
-export default function FilmCard({ film, priority, sizes, note, extra, posterOnly, href, controls, plain }: { film: Card; priority?: boolean; sizes?: string; note?: string; extra?: string; posterOnly?: boolean; href?: string; controls?: ReactNode; plain?: boolean }) {
+export default function FilmCard({ film, priority, sizes, note, extra, posterOnly, href, controls, plain, logo }: { film: Card; priority?: boolean; sizes?: string; note?: string; extra?: string; posterOnly?: boolean; href?: string; controls?: ReactNode; plain?: boolean; logo?: string | null }) {
   const CardLink = href ? Link : FilmLink;
   const label = posterOnly ? `${film.title}, ${film.year}, ${film.directors.join(" and ")}` : undefined;
   // Plain: the same card without a link (the home page, before sign-up).
@@ -23,7 +23,10 @@ export default function FilmCard({ film, priority, sizes, note, extra, posterOnl
     <li className={`film-card${posterOnly ? " is-poster-only" : ""}`} style={tintStyle(film.color)}>
       <Wrap {...wrapProps}>
         <Poster title={film.title} year={film.year} directors={film.directors} src={film.poster_url} priority={priority} sizes={sizes} />
-        <span className="film-card-title" title={film.title}>{film.title}</span>
+        <span className="film-card-title" title={film.title}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {logo ? <img className="film-card-logo" src={logo} alt={film.title} loading="lazy" /> : film.title}
+        </span>
         <span className="film-card-meta">
           {/* The year, then: on a person's page, what they did; elsewhere, who directed it. One line, cut with an ellipsis. */}
           <span className="film-card-year">{film.year} • </span>{note ?? film.directors.join(" and ")}
