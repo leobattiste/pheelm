@@ -140,7 +140,7 @@ export const JOBS: Record<JobKind, Kind> = {
     },
   },
   extras: {
-    label: "Fill extra details", summary: "Themes, age rating, series, title logo, stills, studios, tagline, budget, box office, recommendations and other titles from TMDB.", unit: "films filled", tmdb: true,
+    label: "Fill extra details", summary: "Themes, age rating, series, stills, studios, tagline, budget, box office, recommendations and other titles from TMDB.", unit: "films filled", tmdb: true,
     remaining: async (db) => (await db.from("films").select("id", { count: "exact", head: true }).not("tmdb_id", "is", null)).count ?? 0,
     batch: async (db, cursor) => {
       const { data, error } = await after(db.from("films").select("id, tmdb_id, title, original_title, aka").not("tmdb_id", "is", null).order("id").limit(15), cursor);

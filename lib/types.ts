@@ -38,7 +38,6 @@ export type FilmRow = {
   certification?: string | null;
   certification_country?: string | null;
   series?: { tmdb_id: number; name: string } | null;
-  logo_url?: string | null;
   stills?: string[] | null;
   companies?: string[] | null;
   tagline?: string | null;
