@@ -29,7 +29,7 @@ export default async function ExplorePage() {
       {motw && (
         <section className="explore-section page" aria-label="Movie of the week">
           <ul className="film-grid motw-grid">
-            <FilmCard film={toCard(motw)} sizes="(min-width: 800px) 440px, 100vw" priority />
+            <FilmCard film={toCard(motw)} logo={motw.logo_url} sizes="(min-width: 800px) 440px, 100vw" priority />
           </ul>
         </section>
       )}
