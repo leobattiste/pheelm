@@ -26,7 +26,7 @@ export async function processQueue(db: SupabaseClient, items: QueueItem[], publi
       if (r.status !== "not-found" && r.id) {
         if (item.synopsis) await db.from("films").update({ synopsis: item.synopsis, updated_at: new Date().toISOString() }).eq("id", r.id);
         await db.from("film_queue").delete().eq("id", item.id);
-        if (r.status === "added") await logAdminActivity(db, "Added film from the queue", "film", r.id, `${item.title}${item.year ? ` (${item.year})` : ""}`, worker);
+        if (r.status === "added") await logAdminActivity(db, "Added film from the queue", "film", r.id, `${item.title}${item.year ? ` (${item.year})` : ""}`, undefined, worker);
       } else {
         await db.from("film_queue").update({ last_error: r.message.slice(0, 500) }).eq("id", item.id);
       }
