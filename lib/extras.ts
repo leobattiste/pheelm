@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getExtras } from "@/lib/tmdb";
 
 /**
- * Saves TMDB's extra details on one film: themes, age rating, series, title logo, stills, studios,
+ * Saves TMDB's extra details on one film: themes, age rating, series, stills, studios,
  * tagline, budget, box office and recommendations. Other titles join the film's `aka` list (titles
  * already there stay). Returns whether anything new came back.
  */
@@ -21,5 +21,5 @@ export async function fillExtras(db: SupabaseClient, film: { id: string; tmdb_id
   void _titles;
   const { error } = await db.from("films").update({ ...fields, aka, extras_at: new Date().toISOString() }).eq("id", film.id);
   if (error) throw error;
-  return Boolean(x.keywords.length || x.certification || x.series || x.logo_url || x.stills.length || x.companies.length || x.tagline);
+  return Boolean(x.keywords.length || x.certification || x.series || x.stills.length || x.companies.length || x.tagline);
 }
