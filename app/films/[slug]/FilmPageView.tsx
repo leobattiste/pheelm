@@ -7,6 +7,7 @@ import FilmCard from "@/components/FilmCard";
 import CommunityTile from "@/components/CommunityTile";
 import Icon, { type IconName } from "@/components/Icon";
 import FilmActionBar from "@/components/FilmActionBar";
+import FilmStills from "@/components/FilmStills";
 import FilmEditorial from "@/components/FilmEditorial";
 import PeopleGrid from "@/components/PeopleGrid";
 import Poster from "@/components/Poster";
@@ -18,8 +19,8 @@ import WatchlistButton from "@/components/WatchlistButton";
 import FilmComments from "@/components/FilmComments";
 import { getWatchlistTiles } from "@/lib/community";
 import { filmPageCatalog, toCard } from "@/lib/data";
-import { personInfo, roleLabel, sentence } from "@/lib/roles";
-import { countryName, listJoin, runtimeLabel, trailerEmbed } from "@/lib/format";
+import { personInfo, roleLabel } from "@/lib/roles";
+import { countryName, listJoin, moneyLabel, runtimeLabel, trailerEmbed } from "@/lib/format";
 import { SITE_URL } from "@/lib/supabase/config";
 import type { Award, Credit, Role } from "@/lib/types";
 import Row from "@/components/Row";
@@ -52,19 +53,31 @@ export async function FilmPageView({ params }: Params) {
   const companions = new Set(community.flatMap((c) => c.filmSlugs));
   const directorIds = new Set(film.directors.map((d) => d.id));
   const moreByDirector = all.filter((f) => f.id !== film.id && f.directors.some((d) => directorIds.has(d.id)));
-  // More like this: films in the same genre. The more genres they share the better, then being in a
-  // collection together, the same country and the same decade; closer years break ties.
+  // More like this: TMDB's own recommendations for this film come first (when they're on Pheelm),
+  // then films sharing genres and themes, being in a watchlist together, the same country and the
+  // same decade; closer years break ties.
   const decade = Math.floor(film.year / 10);
+  const recs = new Set(film.tmdb_recs ?? []);
+  const themes = new Set(film.keywords ?? []);
   const related = all
-    .filter((f) => f.id !== film.id && !moreByDirector.includes(f) && f.genres.some((g) => film.genres.includes(g)))
-    .map((f) => ({
-      f,
-      score:
-        f.genres.filter((g) => film.genres.includes(g)).length * 2 +
-        (companions.has(f.slug) ? 2 : 0) +
-        f.countries.filter((c) => film.countries.includes(c)).length +
-        (Math.floor(f.year / 10) === decade ? 1 : 0),
-    }))
+    .filter((f) => f.id !== film.id && !moreByDirector.includes(f))
+    .map((f) => {
+      const recommended = (f.tmdb_id != null && recs.has(f.tmdb_id)) || (film.tmdb_id != null && (f.tmdb_recs ?? []).includes(film.tmdb_id));
+      const genres = f.genres.filter((g) => film.genres.includes(g)).length;
+      return {
+        f,
+        recommended,
+        genres,
+        score:
+          (recommended ? 6 : 0) +
+          genres * 2 +
+          Math.min(3, (f.keywords ?? []).filter((k) => themes.has(k)).length) +
+          (companions.has(f.slug) ? 2 : 0) +
+          f.countries.filter((c) => film.countries.includes(c)).length +
+          (Math.floor(f.year / 10) === decade ? 1 : 0),
+      };
+    })
+    .filter((r) => r.recommended || r.genres > 0)
     .sort((a, b) => b.score - a.score || Math.abs(a.f.year - film.year) - Math.abs(b.f.year - film.year))
     .slice(0, 16)
     .map((r) => r.f);
@@ -79,26 +92,28 @@ export async function FilmPageView({ params }: Params) {
   const directorNames = film.directors.map((d) => d.name);
 
   const runtime = runtimeLabel(film.runtime);
-  const aka = (film.aka ?? []).filter((t) => t && t !== film.title && t !== film.original_title);
 
-  // Everyone once, with all they did: crew in the usual order, then the cast by billing.
-  // Someone who directed and acted reads "Director and actor".
+  // Cast and crew, one group per job: Director(s), Writer(s), and so on, then the cast by billing.
+  // Someone with two jobs appears under each. The first few of the cast show; the rest sit behind "Show all".
   const counts = new Map<Role, number>();
   for (const c of film.credits) counts.set(c.role, (counts.get(c.role) ?? 0) + 1);
-  const byPerson = new Map<string, { person: Credit["person"]; roles: string[] }>();
-  for (const c of [...crew.flatMap((g) => g.people), ...cast]) {
-    const entry = byPerson.get(c.person.id) ?? { person: c.person, roles: [] };
-    const label = roleLabel(c, counts.get(c.role) ?? 1);
-    if (!entry.roles.includes(label)) entry.roles.push(label);
-    byPerson.set(c.person.id, entry);
-  }
-  const people = [...byPerson.values()].map((p) => ({ info: personInfo(p.person, all, anyDirector), role: sentence(p.roles) }));
-  // The crew and the first six of the cast show; the rest sit behind "Show all".
-  const crewCount = new Set(crew.flatMap((g) => g.people.map((c) => c.person.id))).size;
-  const shown = Math.min(people.length, crewCount + CAST_SHOWN);
+  const GROUP_TITLES: Record<string, [string, string]> = {
+    director: ["Director", "Directors"], writer: ["Writer", "Writers"], cinematographer: ["Cinematographer", "Cinematographers"],
+    editor: ["Editor", "Editors"], composer: ["Composer", "Composers"], producer: ["Producer", "Producers"],
+  };
+  const entry = (c: Credit) => ({
+    info: personInfo(c.person, all, anyDirector),
+    role: c.role === "cast" ? (c.character?.trim() || "Actor") : roleLabel(c, counts.get(c.role) ?? 1),
+  });
+  // Under a heading, a name only repeats its job when it's something more specific (Co-director, Screenplay).
+  const groups = crew.map((g) => {
+    const [one] = GROUP_TITLES[g.role];
+    return { key: g.role as string, title: GROUP_TITLES[g.role][g.people.length > 1 ? 1 : 0], items: g.people.map((c) => { const e = entry(c); return e.role === one ? { ...e, role: "" } : e; }) };
+  });
+  const castItems = cast.map(entry);
+  const peopleCount = groups.reduce((n, g) => n + g.items.length, 0) + castItems.length;
   const details: [string, React.ReactNode][] = [
     ...(film.original_title && film.original_title !== film.title ? ([["Original title", film.original_title]] as [string, React.ReactNode][]) : []),
-    ...(aka.length ? ([["Also known as", aka.join(", ")]] as [string, React.ReactNode][]) : []),
     [film.countries.length > 1 ? "Countries" : "Country", film.countries.length ? film.countries.map((c, i) => (
       <span key={c}>{i > 0 && ", "}<Link href={`/films?country=${c}`}>{countryName(c)}</Link></span>
     )) : null],
@@ -108,6 +123,15 @@ export async function FilmPageView({ params }: Params) {
     )) : null],
     ["Running time", runtime],
     ["Released", <Link key="y" href={`/films?decade=${Math.floor(film.year / 10) * 10}s`}>{film.year}</Link>],
+    ["Rated", film.certification ? (!film.certification_country || film.certification_country === "US"
+      ? <Link key="r" href={`/films?rating=${encodeURIComponent(film.certification)}`}>Rated {film.certification}</Link>
+      : `Rated ${film.certification} (${countryName(film.certification_country)})`) : null],
+    ...(film.series ? ([["Series", <Link key="s" href={`/films?series=${encodeURIComponent(film.series.name)}`}>{film.series.name}</Link>]] as [string, React.ReactNode][]) : []),
+    [(film.companies?.length ?? 0) > 1 ? "Studios" : "Studio", film.companies?.length ? film.companies.slice(0, 4).map((c, i) => (
+      <span key={c}>{i > 0 && ", "}<Link href={`/films?studio=${encodeURIComponent(c)}`}>{c}</Link></span>
+    )) : null],
+    ["Budget", film.budget ? `${moneyLabel(film.budget)} budget` : null],
+    ["Box office", film.revenue ? `${moneyLabel(film.revenue)} box office` : null],
   ];
 
   const jsonLd = {
@@ -142,21 +166,9 @@ export async function FilmPageView({ params }: Params) {
         <div className="film-body">
           {/* 1. Overview: what it is, and the three things you can do. */}
           <section className="film-overview" aria-labelledby="film-title">
-            <header className="film-head">
-              <h1 className="film-title" id="film-title">{film.title}</h1>
-              <p className="film-byline">
-                <span className="byline-item">
-                  {film.directors.map((d, i) => (
-                    <span key={d.id}>
-                      {i > 0 && (i === film.directors.length - 1 ? " and " : ", ")}
-                      <Link href={d.in_directory === false ? `/people/${d.slug}` : `/directors/${d.slug}`}>{d.name}</Link>
-                    </span>
-                  ))}
-                </span>
-                <Link className="byline-item" href={`/films?decade=${Math.floor(film.year / 10) * 10}s`}>{film.year}</Link>
-                {runtime && <span className="byline-item">{runtime}</span>}
-              </p>
-            </header>
+            {/* The title shows in the breadcrumb above the poster; the heading stays for screen readers and search. */}
+            <h1 className="visually-hidden" id="film-title">{film.title}</h1>
+
 
             <div className="film-actions">
               {embed ? (
@@ -181,20 +193,26 @@ export async function FilmPageView({ params }: Params) {
               <FilmMenu filmId={film.id} slug={film.slug} title={film.title} />
             </div>
 
-            {film.note && <p className="film-note">{film.note}</p>}
-
-            {film.synopsis && (
-              <div className="film-essay">
-                {film.synopsis.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
-              </div>
-            )}
           </section>
+
+          {/* The story, headed like the sections below it. */}
+          {(film.note || film.synopsis) && (
+            <section className="film-section film-synopsis" aria-labelledby="synopsis-h">
+              <h2 id="synopsis-h">Synopsis</h2>
+              {film.note && <p className="film-note">{film.note}</p>}
+              {film.synopsis && (
+                <div className="film-essay">
+                  {film.synopsis.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+                </div>
+              )}
+            </section>
+          )}
 
           <FilmEditorial filmId={film.id} />
 
           {/* 2. About: small facts to scan. */}
           <section className="film-section" aria-labelledby="details-h">
-            <h2 id="details-h">About</h2>
+            <h2 id="details-h">Details</h2>
             <dl className="details film-about">
               {details.filter(([, v]) => v).map(([k, v]) => (
                 <div key={k}>
@@ -204,6 +222,13 @@ export async function FilmPageView({ params }: Params) {
               ))}
             </dl>
           </section>
+
+          {(film.stills?.length ?? 0) > 1 && (
+            <section className="film-section" aria-labelledby="stills-h">
+              <h2 id="stills-h">Stills</h2>
+              <FilmStills stills={film.stills!} title={film.title} />
+            </section>
+          )}
           {/* 3. Awards: the first two (wins first), then every win and nomination in a sheet. */}
           {(wins.length > 0 || noms.length > 0) && (
             <section className="film-section" aria-labelledby="awards-h">
@@ -219,18 +244,29 @@ export async function FilmPageView({ params }: Params) {
           )}
 
           {/* 4. Cast and crew: who made it, each with what they did. */}
-          {people.length > 0 && (
+          {peopleCount > 0 && (
             <section className="film-section" aria-labelledby="people-h">
               <h2 id="people-h">Cast and crew</h2>
-              <PeopleGrid people={people.slice(0, shown)} />
-              {people.length > shown && (
-                <details className="more">
-                  <summary className="button ghost small">
-                    <span className="more-closed">Show all {people.length}</span>
-                    <span className="more-open">Show fewer</span>
-                  </summary>
-                  <PeopleGrid people={people.slice(shown)} />
-                </details>
+              {groups.map((g) => (
+                <div key={g.key} className="people-group">
+                  <h3>{g.title}</h3>
+                  <PeopleGrid people={g.items} />
+                </div>
+              ))}
+              {castItems.length > 0 && (
+                <div className="people-group">
+                  <h3>Cast</h3>
+                  <PeopleGrid people={castItems.slice(0, CAST_SHOWN)} />
+                  {castItems.length > CAST_SHOWN && (
+                    <details className="more">
+                      <summary className="button ghost small">
+                        <span className="more-closed">Show all {castItems.length}</span>
+                        <span className="more-open">Show fewer</span>
+                      </summary>
+                      <PeopleGrid people={castItems.slice(CAST_SHOWN)} />
+                    </details>
+                  )}
+                </div>
               )}
             </section>
           )}
@@ -280,6 +316,7 @@ export async function FilmPageView({ params }: Params) {
 const DETAIL_ICONS: Record<string, IconName> = {
   "Original title": "film", "Also known as": "film", Country: "globe", Countries: "globe", Language: "language", Languages: "language",
   Genre: "sparkle", "Running time": "clock", Released: "calendar",
+  Rated: "rating", Series: "stack", Studio: "studio", Studios: "studio", Budget: "money", "Box office": "money",
 };
 
 function AwardList({ awards }: { awards: Award[] }) {

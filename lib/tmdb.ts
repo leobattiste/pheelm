@@ -194,9 +194,11 @@ export async function getMovie(id: number): Promise<ImportedFilm> {
   };
   for (const role of ["director", "writer", "cinematographer", "editor", "composer", "producer"] as Role[]) {
     const crew = (m.credits?.crew ?? []).filter((c) => !!c.job && CREW_JOBS[c.job] === role);
-    for (const c of role === "producer" ? crew.slice(0, 3) : crew) add(c, role, c.job ?? null);
+    for (const c of crew) add(c, role, c.job ?? null);
   }
-  for (const c of (m.credits?.cast ?? []).slice(0, 12)) add(c, "cast", c.character || null);
+  // Everyone TMDB lists, in billing order. The film page shows the crew and the first six of the
+  // cast, with the rest behind "Show all".
+  for (const c of m.credits?.cast ?? []) add(c, "cast", c.character || null);
 
   // The request above asks TMDB for English, which also filters the videos it appends, so a film
   // whose trailer is tagged Yoruba, Wolof, French or Portuguese looked as if it had none. When
@@ -303,7 +305,180 @@ export async function getImdbId(id: number): Promise<string | null> {
 }
 
 /** Just a film's where-to-watch options, for refreshing them without a full import. */
+
 export async function getWatch(id: number): Promise<WatchOption[]> {
   const data = await get<{ results?: Record<string, TmdbRegionProviders> }>(`/movie/${id}/watch/providers`);
   return parseWatch(data.results ?? {});
+}
+
+/**
+ * Asks TMDB, with our key, whether it serves a film's awards anywhere in its API. TMDB shows awards
+ * on its website, but its API docs don't list them, so this tries the likely addresses and reports
+ * what each one answers. Nothing is saved. Used by the check in Admin > Automation.
+ */
+export async function probeTmdbAwards(id: number): Promise<{ path: string; status: number | string; found: boolean; sample: string }[]> {
+  const tries: { path: string; v: 3 | 4; params?: Record<string, string>; pick?: (j: Record<string, unknown>) => unknown }[] = [
+    { path: `/movie/${id}/awards`, v: 3 },
+    { path: `/movie/${id}`, v: 3, params: { append_to_response: "awards" }, pick: (j) => Object.fromEntries(Object.entries(j).filter(([k]) => /award|nominat|accolade/i.test(k))) },
+    { path: `/movie/${id}/award_nominations`, v: 3 },
+    { path: `/movie/${id}/nominations`, v: 3 },
+    { path: `/movie/${id}/accolades`, v: 3 },
+    { path: `/movie/${id}/awards`, v: 4 },
+  ];
+  const out: { path: string; status: number | string; found: boolean; sample: string }[] = [];
+  for (const t of tries) {
+    const url = new URL(`https://api.themoviedb.org/${t.v}${t.path}`);
+    for (const [k, v] of Object.entries(t.params ?? {})) url.searchParams.set(k, v);
+    const headers: Record<string, string> = { accept: "application/json" };
+    if (KEY.length > 40) headers.authorization = `Bearer ${KEY}`;
+    else if (t.v === 3) url.searchParams.set("api_key", KEY);
+    const label = `v${t.v}${t.path}${t.params ? `?${new URLSearchParams(t.params)}` : ""}`;
+    try {
+      const res = await fetch(url, { headers, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+      const text = await res.text();
+      let body: unknown = text;
+      try { body = JSON.parse(text); } catch { /* not JSON */ }
+      const picked = t.pick && body && typeof body === "object" ? t.pick(body as Record<string, unknown>) : body;
+      const sample = (typeof picked === "string" ? picked : JSON.stringify(picked)).slice(0, 600);
+      const found = res.ok && (t.pick ? sample !== "{}" : true);
+      out.push({ path: label, status: res.status, found, sample });
+    } catch (e) {
+      out.push({ path: label, status: e instanceof Error ? e.message : "failed", found: false, sample: "" });
+    }
+  }
+  return out;
+}
+
+/** The extra details Pheelm shows for a film, from one TMDB request. */
+export type TmdbExtras = {
+  keywords: string[];
+  certification: string | null;
+  certification_country: string | null;
+  series: { tmdb_id: number; name: string } | null;
+  logo_url: string | null;
+  stills: string[];
+  companies: string[];
+  tagline: string | null;
+  budget: number | null;
+  revenue: number | null;
+  tmdb_recs: number[];
+  titles: string[];
+};
+
+// Keywords that say nothing about what a film is about (credits scenes, sources, formats, who made it).
+const NOISE = /^(aftercreditsstinger|duringcreditsstinger|woman director|black director|female director|based on .*|remake|sequel|prequel|biography|3d|imax|duringcreditsstinger|short film|anthology|independent film|black and white|silent film|live action and animation|dogme 95)$/i;
+
+// TMDB's mood tags (how a film feels, not what it's about).
+const MOODS = /^(admiring|amused|hilarious|absurd|appreciative|approving|audacious|awestruck|bewildered|cautionary|celebratory|compassionate|complicated|defiant|depressing|dramatic|empathetic|enchant(ed|ing)?|frightened|hopeful|horrified|inspirational|intense|joyful|joyous|melancholy|playful|provocative|reflective|sad|sentimental|suspenseful|sympathetic|tense|thoughtful|tragic|witty|zealous|whimsical|cheerful|comforting|disheartening|exhilarated|harsh|aggressive|angry|anxious|bold|calm|cynical|dark|dreary|earnest|embarrassed|excited|familiar|frustrated|grim|gloomy|ironic|loving|mocking|nostalgic|optimistic|powerful|sarcastic|serious|shocking|sincere|straightforward|vibrant|wistful|matter of fact|antagonistic|introspective|informative|exuberant|enthusiastic|distressing|demanding|critical|baffled|candid|romantic|vindictive|urgent|inspiring|touching|heartfelt|lighthearted|feel-good|sincere|dignified|respectful|comedic|incredulous|dismissive|assertive|callous|condescending|hopeless|ambiguous|amazed|annoyed|arrogant|awkward|confident|curious|desperate|detached|disgusted|empowering|grand|grieving|hateful|horrifying|humorous|impassioned|indifferent|insightful|irreverent|loud|mysterious|outrageous|pessimistic|pitiful|proud|questioning|relaxed|scared|sexy|shameful|silly|skeptical|sweet|threatening|tired|tranquil|uplifting|violent)$/i;
+
+// Names, places and acronyms TMDB stores in lower case.
+const UPPER = new Map(["lgbt", "lgbtq", "lgbtq+", "usa", "uk", "nyc", "hiv", "aids", "fbi", "cia", "nba", "nfl", "wwii", "ww2", "dea", "kkk", "bfi", "hbcu", "l.a."].map((w) => [w, w === "l.a." ? "L.A." : w.toUpperCase()]));
+const cap = (s: string) => {
+  const place = /,|\bcity$|\b(new york|los angeles|london|paris|chicago|atlanta|harlem|brooklyn|lagos|dakar|johannesburg|nairobi|kingston|havana|detroit|oakland|new orleans|washington|philadelphia|baltimore|miami|houston|memphis|mississippi|alabama|georgia|louisiana|texas|california|jamaica|nigeria|ghana|kenya|south africa)\b/i.test(s);
+  return s.split(" ").map((w, i) => {
+    const up = UPPER.get(w.toLowerCase());
+    if (up) return up;
+    return i === 0 || place ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+  }).join(" ").replace(/\b(l\.a\.)/gi, "L.A.");
+};
+
+export async function getExtras(id: number): Promise<TmdbExtras> {
+  type Img = { file_path: string; iso_639_1?: string | null; vote_average?: number };
+  const m = await get<{
+    original_language?: string;
+    tagline?: string; budget?: number; revenue?: number;
+    belongs_to_collection?: { id: number; name: string } | null;
+    production_companies?: { name: string }[];
+    keywords?: { keywords?: { name: string }[] };
+    release_dates?: { results?: { iso_3166_1: string; release_dates?: { certification?: string; type?: number }[] }[] };
+    images?: { logos?: Img[]; backdrops?: Img[] };
+    recommendations?: { results?: { id: number }[] };
+    similar?: { results?: { id: number }[] };
+    alternative_titles?: { titles?: { title: string }[] };
+    translations?: { translations?: { data?: { title?: string } }[] };
+  }>(`/movie/${id}`, {
+    append_to_response: "keywords,release_dates,images,recommendations,similar,alternative_titles,translations",
+    include_image_language: "en,null,fr,pt,es,de,it",
+    language: "en-US",
+  });
+
+  // Age rating: the US one, else the first country that has one.
+  const rated = (m.release_dates?.results ?? [])
+    .map((r) => ({ country: r.iso_3166_1, cert: (r.release_dates ?? []).map((d) => d.certification?.trim()).find(Boolean) ?? null }))
+    .filter((r) => r.cert);
+  const cert = rated.find((r) => r.country === "US") ?? rated[0] ?? null;
+
+  // The title logo in English if there is one, else the film's own language, else any.
+  const logos = [...(m.images?.logos ?? [])].sort((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0));
+  const logo = logos.find((l) => l.iso_639_1 === "en") ?? logos.find((l) => l.iso_639_1 === m.original_language) ?? logos[0];
+  const logoUrl = logo ? `${IMG}/${logo.file_path.endsWith(".svg") ? "original" : "w500"}${logo.file_path}` : null;
+
+  // Stills: the best-voted backdrops without text on them.
+  const stills = [...(m.images?.backdrops ?? [])]
+    .filter((b) => !b.iso_639_1)
+    .sort((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0))
+    .slice(0, 8)
+    .map((b) => `${IMG}/w1280${b.file_path}`);
+
+  const recs = [...(m.recommendations?.results ?? []), ...(m.similar?.results ?? [])].map((r) => r.id);
+  const titles = [
+    ...(m.alternative_titles?.titles ?? []).map((t) => t.title),
+    ...(m.translations?.translations ?? []).map((t) => t.data?.title ?? ""),
+  ].map((t) => t.trim()).filter(Boolean);
+
+  return {
+    keywords: [...new Set((m.keywords?.keywords ?? []).map((k) => k.name.trim()).filter((k) => k && !NOISE.test(k) && !MOODS.test(k)).map(cap))].slice(0, 15),
+    certification: cert?.cert ?? null,
+    certification_country: cert?.country ?? null,
+    series: m.belongs_to_collection ? { tmdb_id: m.belongs_to_collection.id, name: m.belongs_to_collection.name.replace(/\s+-\s+Collection$|\s+Collection$/i, "") } : null,
+    logo_url: logoUrl,
+    stills,
+    companies: [...new Set((m.production_companies ?? []).map((c) => c.name.trim()).filter(Boolean))].slice(0, 6),
+    tagline: m.tagline?.trim() || null,
+    budget: m.budget && m.budget > 0 ? m.budget : null,
+    revenue: m.revenue && m.revenue > 0 ? m.revenue : null,
+    tmdb_recs: [...new Set(recs)].slice(0, 40),
+    titles: [...new Set(titles)],
+  };
+}
+
+/** TMDB's movie genres, for Discover. */
+export const TMDB_GENRES: [number, string][] = [
+  [28, "Action"], [12, "Adventure"], [16, "Animation"], [35, "Comedy"], [80, "Crime"], [99, "Documentary"], [18, "Drama"],
+  [10751, "Family"], [14, "Fantasy"], [36, "History"], [27, "Horror"], [10402, "Music"], [9648, "Mystery"], [10749, "Romance"],
+  [878, "Science Fiction"], [53, "Thriller"], [10752, "War"], [37, "Western"],
+];
+
+export type DiscoverResult = { id: number; title: string; year: number | null; poster: string | null; overview: string; votes: number; directors: string[] };
+
+/**
+ * Films on TMDB matching a country, decade, genre and language, most-voted first, each with its
+ * director (one extra request per film). For finding what Pheelm is missing.
+ */
+export async function discoverMovies(opts: { country?: string; decade?: number; genre?: number; language?: string; page?: number }): Promise<{ results: DiscoverResult[]; pages: number }> {
+  const params: Record<string, string> = { include_adult: "false", sort_by: "vote_count.desc", page: String(Math.max(1, Math.min(20, opts.page ?? 1))), language: "en-US" };
+  if (opts.country) params.with_origin_country = opts.country;
+  if (opts.decade) { params["primary_release_date.gte"] = `${opts.decade}-01-01`; params["primary_release_date.lte"] = `${opts.decade + 9}-12-31`; }
+  if (opts.genre) params.with_genres = String(opts.genre);
+  if (opts.language) params.with_original_language = opts.language;
+  const r = await get<{ results?: { id: number; title: string; release_date?: string; poster_path?: string | null; overview?: string; vote_count?: number }[]; total_pages?: number }>("/discover/movie", params, AbortSignal.timeout(10000));
+  const rows = r.results ?? [];
+  const directors = await Promise.all(rows.map((m) =>
+    get<{ crew?: { name: string; job?: string }[] }>(`/movie/${m.id}/credits`, {}, AbortSignal.timeout(8000))
+      .then((c) => (c.crew ?? []).filter((p) => p.job === "Director").map((p) => p.name))
+      .catch(() => [] as string[]),
+  ));
+  return {
+    results: rows.map((m, i) => ({
+      id: m.id, title: m.title, year: m.release_date ? Number(m.release_date.slice(0, 4)) : null,
+      poster: m.poster_path ? `${IMG}/w185${m.poster_path}` : null, overview: m.overview ?? "", votes: m.vote_count ?? 0, directors: directors[i],
+    })),
+    pages: Math.min(20, r.total_pages ?? 1),
+  };
+}
+
+/** One page of the films changed on TMDB between two dates (at most 14 days apart). */
+export async function getChanges(start: string, end: string, page: number): Promise<{ ids: number[]; pages: number; total: number }> {
+  const r = await get<{ results?: { id: number }[]; total_pages?: number; total_results?: number }>("/movie/changes", { start_date: start, end_date: end, page: String(page) }, AbortSignal.timeout(10000));
+  return { ids: (r.results ?? []).map((x) => x.id), pages: r.total_pages ?? 1, total: r.total_results ?? 0 };
 }

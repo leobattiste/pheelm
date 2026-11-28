@@ -5,13 +5,14 @@
  */
 import type { ReactNode } from "react";
 import {
-  Edit04Icon, Camera01Icon, Delete02Icon, TiktokIcon, YoutubeIcon, NewTwitterIcon, Facebook01Icon, BlueskyIcon, Linkedin01Icon, DashboardCircleSettingsIcon, Add01Icon, ArrowDown01Icon, ArrowUpDownIcon, DiceFaces03Icon, Tag01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowTurnBackwardIcon, ArrowUp02Icon, AtIcon, Award01Icon,
+  DiscoverCircleIcon, Edit04Icon, Camera01Icon, Delete02Icon, TiktokIcon, YoutubeIcon, NewTwitterIcon, Facebook01Icon, BlueskyIcon, Linkedin01Icon, DashboardCircleSettingsIcon, Add01Icon, ArrowDown01Icon, ArrowUpDownIcon, DiceFaces03Icon, Tag01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowTurnBackwardIcon, ArrowUp02Icon, AtIcon, Award01Icon,
   Bookmark02Icon, ShoppingBag02Icon, Calendar03Icon, ClapperboardIcon, Cancel01Icon, FlimSlateIcon, Clock01Icon, Comment01Icon, Door01Icon,
   FavouriteIcon, FilterHorizontalIcon, Film02Icon, Flag02Icon, Globe02Icon, InstagramIcon, Layers01Icon,
   LinkSquare02Icon, Login03Icon, Logout03Icon, Mail01Icon, Moon02Icon, Sun03Icon, Megaphone01Icon, InformationCircleIcon, MailSend01Icon, EllipsisIcon, Notification03Icon,
   PencilEdit02Icon, PinIcon, PlayIcon, Search01Icon, Settings02Icon, Share08Icon, ShuffleIcon, SparklesIcon,
-  SquareLock02Icon, ThreadsIcon, Tick02Icon, TranslateIcon, UserAdd01Icon, UserGroupIcon, UserIcon, ViewIcon,
+  SquareLock02Icon, ThreadsIcon, Tick02Icon, TranslateIcon, UserAdd01Icon, UserGroupIcon, UserIcon, ViewIcon, ViewOffIcon,
   UserCircleIcon, UserAccountIcon, UserMultiple02Icon, UserGroup02Icon,
+  Building04Icon, MoneyBag02Icon, ShieldUserIcon, Image03Icon,
 } from "@hugeicons/core-free-icons";
 
 import { GalleryHorizontalEndIcon, RectangleVerticalIcon } from "lucide-react";
@@ -29,6 +30,7 @@ const ICONS = {
   bluesky: BlueskyIcon,
   linkedin: Linkedin01Icon,
   dashboardSettings: DashboardCircleSettingsIcon,
+  discover: DiscoverCircleIcon,
   film: Film02Icon,
   clapper: FlimSlateIcon,
   clapperboard: ClapperboardIcon,
@@ -48,6 +50,7 @@ const ICONS = {
   laurel: Award01Icon,
   lock: SquareLock02Icon,
   eye: ViewIcon,
+  eyeOff: ViewOffIcon,
   check: Tick02Icon,
   x: Cancel01Icon,
   close: Cancel01Icon,
@@ -84,6 +87,10 @@ const ICONS = {
   sort: ArrowUpDownIcon,
   dice: DiceFaces03Icon,
   tag: Tag01Icon,
+  studio: Building04Icon,
+  money: MoneyBag02Icon,
+  rating: ShieldUserIcon,
+  image: Image03Icon,
   userCircle: UserCircleIcon,
   userAccount: UserAccountIcon,
   userMultiple: UserMultiple02Icon,

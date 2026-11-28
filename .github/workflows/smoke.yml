@@ -25,6 +25,7 @@ jobs:
       - run: node tests/watchlist-urls.mjs
       - run: node tests/profile-bio.mjs
       - run: node tests/sentry-scrub.mjs
+      - run: node tests/snapshot-handoff.mjs
       - run: node tests/donate.mjs
       - run: node tests/tour.mjs
       - run: node tests/profile-seo.mjs
@@ -34,6 +35,7 @@ jobs:
       - run: node tests/admin-create-person.mjs
       - run: node tests/admin-import-selected.mjs
       - run: node tests/admin-permissions.mjs
+      - run: node tests/admin-jobs.mjs
       - run: node tests/admin-responsive.mjs
       - run: node tests/bulk-import-grid-browser.mjs
       - run: npm run email:preview

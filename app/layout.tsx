@@ -21,7 +21,6 @@ import { WORDMARK, INSTAGRAM_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, THR
 import { SITE_URL } from "@/lib/supabase/config";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
-import InstallBanner from "@/components/InstallBanner";
 import Tour from "@/components/Tour";
 
 // The typeface is Switzer, loaded from Fontshare in the head. Inter (SIL Open Font License), served
@@ -148,6 +147,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="member-only" aria-labelledby="footer-explore">
               <h2 id="footer-explore">Explore</h2>
               {/* Footer links sit on every page; the catalogue pages are too big to fetch unasked. */}
+              <Link href="/explore" prefetch={false}>Explore</Link>
               <Link href="/films" prefetch={false}>Films</Link>
               <Link href="/watchlists" prefetch={false}>Watchlists</Link>
               <Link href="/directors" prefetch={false}>Directors</Link>
@@ -188,7 +188,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TabBar />
         <PhotoZoom />
         <BackToTop />
-        <InstallBanner />
         <WelcomeNudge />
         <Tour />
         <Toaster />

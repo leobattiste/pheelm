@@ -1,4 +1,5 @@
 import "server-only";
+import { fillExtras } from "@/lib/extras";
 import { wikidataAwards, withWikidata } from "./awards";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import sharp from "sharp";
@@ -57,6 +58,7 @@ export async function importFilm(db: SupabaseClient, filmId: string, prefetched?
     throw new Error(upErr.message);
   }
   const added = people.added;
+  await fillExtras(db, { ...film, tmdb_id: tmdbId }).catch(() => false);
 
   // Everyone on the film gets their biography, dates, birthplace and links, once, ten at a time.
   // (Before supabase/archive/people-details.sql has run, only people missing a bio, birth year or portrait.)
@@ -71,6 +73,15 @@ export async function importFilm(db: SupabaseClient, filmId: string, prefetched?
     `${awards?.length ?? 0} awards from Wikidata`,
   ];
   return `${film.title}: ${parts.join(" · ")}.`;
+}
+
+/**
+ * Adds the cast and crew a film is missing from TMDB, and nothing else: for films imported when
+ * only the first 12 of the cast and 3 producers were kept. Returns how many credits were added.
+ * New people's biographies are filled later by "Fill people details".
+ */
+export async function refreshCredits(db: SupabaseClient, filmId: string, tmdbId: number): Promise<number> {
+  return (await savePeople(db, filmId, await getMovie(tmdbId))).added;
 }
 
 export type AddResult = { status: "added" | "exists" | "not-found"; message: string; id?: string };

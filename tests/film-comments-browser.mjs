@@ -1,6 +1,6 @@
 // The comments section on a film page never stays on "Loading comments…" forever.
 // A sign-in check that never answers is skipped (comments load as signed out), and a comments
-// read that never answers ends in "Comments didn't load. Try again", which then works.
+// read that never answers ends in "Discussions didn't load. Try again", which then works.
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -70,7 +70,7 @@ try {
   // 2. The comments read never answers: "Try again" appears, and works once the read answers.
   {
     const { page, errors } = await open({ comments: 'hang' });
-    await page.getByText('Loading comments…').waitFor();
+    await page.getByText('Loading discussions…').waitFor();
     await page.getByRole('button', { name: 'Try again' }).waitFor({ timeout: 16000 });
     await page.evaluate(() => { window.mode.recovered = true; });
     await page.getByRole('button', { name: 'Try again' }).click();
