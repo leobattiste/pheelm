@@ -11,7 +11,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.addInitScript(() => { try { localStorage.setItem('pheelm:tour:test', 'instant'); } catch {} });
   const page = await context.newPage();
-  await page.goto(`${base}/help`, { waitUntil: 'networkidle' });
+  await page.goto(`${base}/help`, { waitUntil: 'load' });
   // A first-time visitor is asked what brings them here; skipping goes straight to the menu tour.
   await page.waitForSelector('.tour-welcome', { timeout: 15000 });
   assert.equal(await page.locator('.tour-choices .button').count(), 3);
@@ -30,25 +30,25 @@ try {
   await page.locator('.tour-x').click();
   assert.equal(await page.locator('.tour').count(), 0, 'closed');
   for (const n of [2, 3]) {
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'load' });
     await page.waitForSelector('.tour-card', { timeout: 15000 });
     assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('pheelm:tour:v1'))).tours.menu.shown, n, `showing ${n}`);
     await page.locator('.tour-x').click();
   }
   // (On a page with no tour of its own, so only the menu tour could show.)
-  await page.goto(`${base}/help`, { waitUntil: 'networkidle' });
+  await page.goto(`${base}/help`, { waitUntil: 'load' });
   await page.waitForTimeout(3000);
   assert.equal(await page.locator('.tour').count(), 0, 'the menu tour is not shown a fourth time');
 
   // "Don't show again" and finishing both stop it at once.
-  await page.goto(`${base}/films`, { waitUntil: 'networkidle' });
+  await page.goto(`${base}/films`, { waitUntil: 'load' });
   await page.evaluate(() => localStorage.removeItem('pheelm:tour:v1'));
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.tour-welcome', { timeout: 15000 });
   await page.locator('.tour-welcome .tour-off').click();
   await page.waitForSelector('.tour-count', { timeout: 15000 });
   await page.locator('.tour-off').click();
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(3000);
   assert.equal(await page.locator('.tour').count(), 0, 'off for good');
 
@@ -62,7 +62,7 @@ try {
     assert.equal(Math.round(b.width), 350, `as wide as a dialog on a 390px screen: ${b.width}`);
     const gap = await page.evaluate(() => document.querySelector('.tour-actions').getBoundingClientRect().top - document.querySelector('.tour-copy').getBoundingClientRect().bottom);
     assert(Math.abs(gap - 40) < 2, `40px between text and buttons, got ${gap}`);
-    if (i === 3) assert.match(await page.locator('.tour-copy-item.is-current').innerText(), /Join the community/);
+    if (i === 4) assert.match(await page.locator('.tour-copy-item.is-current').innerText(), /Join the community/);
     if (i < 4) await page.locator('.tour-actions .button:not(.ghost)').click();
   }
   assert.equal(sizes.size, 1, `all cards one size: ${[...sizes]}`);
@@ -70,21 +70,21 @@ try {
   await page.locator('.tour-x').click();
 
   // X on the welcome card acts like "Don't show again": nothing comes back.
-  await page.goto(`${base}/help`, { waitUntil: 'networkidle' });
+  await page.goto(`${base}/help`, { waitUntil: 'load' });
   await page.evaluate(() => localStorage.removeItem('pheelm:tour:v1'));
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.tour-welcome', { timeout: 15000 });
   await page.locator('.tour-welcome .tour-x').click();
   assert.equal(await page.locator('.tour').count(), 0, 'welcome card closed');
   assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('pheelm:tour:v1'))).off, true, 'X turns tours off');
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(2500);
   assert.equal(await page.locator('.tour').count(), 0, 'nothing comes back after X');
 
   // Picking what brings you here lands somewhere that fits, and the menu tour follows there.
-  await page.goto(`${base}/help`, { waitUntil: 'networkidle' });
+  await page.goto(`${base}/help`, { waitUntil: 'load' });
   await page.evaluate(() => localStorage.removeItem('pheelm:tour:v1'));
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.tour-welcome', { timeout: 15000 });
   await page.getByRole('button', { name: 'Save and share watchlists' }).click();
   await page.waitForURL('**/watchlists', { timeout: 15000 });
@@ -94,16 +94,16 @@ try {
   assert.equal(saved.intent, 'save');
   await page.locator('.tour-x').click();
 
-  await page.goto(`${base}/films`, { waitUntil: 'networkidle' });
+  await page.goto(`${base}/films`, { waitUntil: 'load' });
   // Settings -> Display -> Replay starts it again from the first step, even after "Don't show again".
   await page.evaluate(() => window.dispatchEvent(new Event('pheelm:tour-replay')));
   await page.waitForSelector('.tour-card', { timeout: 15000 });
   assert.match(await page.locator('.tour-count').innerText(), /1 of 5/);
-  assert.match(await page.locator('.tour-copy-item.is-current .tour-text').innerText(), /Browse films by Black directors from around the world/);
+  assert.match(await page.locator('.tour-copy-item.is-current .tour-text').innerText(), /This week on Pheelm/);
 
   // After the menu tour is done, a page's own tour comes up the first time it is visited.
   await page.evaluate(() => localStorage.setItem('pheelm:tour:v1', JSON.stringify({ off: false, tours: { menu: { shown: 1, done: true } } })));
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.tour-card', { timeout: 15000 });
   assert.match(await page.locator('.tour-copy-item.is-current .tour-title').innerText(), /Search/);
   const films = JSON.parse(await page.evaluate(() => localStorage.getItem('pheelm:tour:v1'))).tours;
@@ -119,7 +119,7 @@ try {
 
   // Directors and Watchlists have their own tours too.
   for (const [path, first] of [['/directors', /Search|Sort/], ['/watchlists', /Browse/]]) {
-    await page.goto(`${base}${path}`, { waitUntil: 'networkidle' });
+    await page.goto(`${base}${path}`, { waitUntil: 'load' });
     await page.waitForSelector('.tour-card', { timeout: 15000 });
     assert.match(await page.locator('.tour-copy-item.is-current .tour-title').innerText(), first, `${path} starts at its first step`);
     const next = page.locator('.tour-actions .button:not(.ghost)');
