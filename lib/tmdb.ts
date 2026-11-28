@@ -343,6 +343,7 @@ export type TmdbExtras = {
   certification: string | null;
   certification_country: string | null;
   series: { tmdb_id: number; name: string } | null;
+  logo_url: string | null;
   stills: string[];
   companies: string[];
   tagline: string | null;
@@ -378,7 +379,7 @@ export async function getExtras(id: number): Promise<TmdbExtras> {
     production_companies?: { name: string }[];
     keywords?: { keywords?: { name: string }[] };
     release_dates?: { results?: { iso_3166_1: string; release_dates?: { certification?: string; type?: number }[] }[] };
-    images?: { backdrops?: Img[] };
+    images?: { logos?: Img[]; backdrops?: Img[] };
     recommendations?: { results?: { id: number }[] };
     similar?: { results?: { id: number }[] };
     alternative_titles?: { titles?: { title: string }[] };
@@ -394,6 +395,11 @@ export async function getExtras(id: number): Promise<TmdbExtras> {
     .map((r) => ({ country: r.iso_3166_1, cert: (r.release_dates ?? []).map((d) => d.certification?.trim()).find(Boolean) ?? null }))
     .filter((r) => r.cert);
   const cert = rated.find((r) => r.country === "US") ?? rated[0] ?? null;
+
+  // The title logo in English if there is one, else the film's own language, else any.
+  const logos = [...(m.images?.logos ?? [])].sort((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0));
+  const logo = logos.find((l) => l.iso_639_1 === "en") ?? logos.find((l) => l.iso_639_1 === m.original_language) ?? logos[0];
+  const logoUrl = logo ? `${IMG}/${logo.file_path.endsWith(".svg") ? "original" : "w500"}${logo.file_path}` : null;
 
   // Stills: the best-voted backdrops without text on them.
   const stills = [...(m.images?.backdrops ?? [])]
@@ -413,6 +419,7 @@ export async function getExtras(id: number): Promise<TmdbExtras> {
     certification: cert?.cert ?? null,
     certification_country: cert?.country ?? null,
     series: m.belongs_to_collection ? { tmdb_id: m.belongs_to_collection.id, name: m.belongs_to_collection.name.replace(/\s+-\s+Collection$|\s+Collection$/i, "") } : null,
+    logo_url: logoUrl,
     stills,
     companies: [...new Set((m.production_companies ?? []).map((c) => c.name.trim()).filter(Boolean))].slice(0, 6),
     tagline: m.tagline?.trim() || null,
