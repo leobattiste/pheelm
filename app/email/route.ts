@@ -1,17 +1,18 @@
 import { NextResponse } from 'next/server';
-import { getServerClient } from '@/lib/supabase/server';
+import { getServerClient, getViewer } from "@/lib/supabase/server";
 import { SUPABASE_URL } from '@/lib/supabase/config';
 export const dynamic='force-dynamic';
-const ENDPOINT=`${(SUPABASE_URL||'https://mvhwfmlairwrngdttzjh.supabase.co').replace(/\/$/,'')}/functions/v1/pheelm-email`;
+const ENDPOINT=SUPABASE_URL?`${SUPABASE_URL.replace(/\/$/,'')}/functions/v1/pheelm-email`:'';
 /** Public, token-scoped forms. A GET never subscribes or unsubscribes someone. */
 async function handle(request:Request){
  const url=new URL(request.url),action=url.searchParams.get('action');
  if(action!=='confirm'&&action!=='unsubscribe')return new NextResponse('Not found',{status:404});
+ if(!ENDPOINT)return new NextResponse('Email settings are temporarily unavailable. Try again.',{status:503});
  // "Email preferences and unsubscribe" in an email footer: a signed-in member lands on their email settings,
  // where they can turn off just what they don't want. Signed out, the one-step unsubscribe page still works
  // without signing in, and mail apps' one-click unsubscribe (a POST) is unchanged.
  if(action==='unsubscribe'&&request.method==='GET'){
-  try{const db=await getServerClient();const user=db?(await db.auth.getUser()).data.user:null;if(user)return NextResponse.redirect(new URL('/account#notifications',url),303);}catch{}
+  try{const db=await getServerClient();const user=db?await getViewer(db):null;if(user)return NextResponse.redirect(new URL('/account#notifications',url),303);}catch{}
  }
  const body=request.method==='POST'?await request.text():undefined;
  if(body&&body.length>2048)return new NextResponse('Request too large',{status:413});

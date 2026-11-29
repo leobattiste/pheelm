@@ -38,7 +38,7 @@ async function load({ rpcError = null, serviceKey = true } = {}) {
     require: (name) => {
       if (name in fakes) return fakes[name];
       if (name.startsWith("node:")) return require_(name);
-      if (name.endsWith("/data")) return { fetchCatalog: async () => { calls.rebuildReads++; throw new Error("rebuilt here"); } };
+      if (name.endsWith("/data")) return { anonClient: () => client, fetchCatalog: async () => { calls.rebuildReads++; throw new Error("rebuilt here"); } };
       throw new Error(`unexpected require: ${name}`);
     },
   });
