@@ -12,7 +12,8 @@ export const OWN_FILM_ROLES: { value: Role; label: string }[] = [
 
 export const LIMITS = { cast: 60, directors: 4, stills: 12, links: 8, awards: 12 };
 
-export type CastEntry = { name: string; role: Role; character: string | null; photo: string | null };
+export type Link = { label: string; url: string };
+export type CastEntry = { name: string; role: Role; character: string | null; photo: string | null; imdb: string | null; instagram: string | null; website: string | null };
 export type DirectorEntry = {
   name: string;
   photo: string | null;
@@ -23,11 +24,9 @@ export type DirectorEntry = {
   imdb: string | null;
   instagram: string | null;
   website: string | null;
-  links: { label: string; url: string }[];
   awards: string | null;
-  stills: string[];
 };
-export type OwnFilmExtras = { cast: CastEntry[]; directors: DirectorEntry[]; stills: string[] };
+export type OwnFilmExtras = { cast: CastEntry[]; directors: DirectorEntry[]; stills: string[]; links: Link[] };
 
 type Raw = Record<string, unknown>;
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -74,13 +73,16 @@ export function parseOwnFilmExtras(json: string): { ok: true; value: OwnFilmExtr
       }
       const role = text(c?.role, 30);
       if (!roles.has(role)) throw new Invalid(`Choose a role for ${name}.`);
-      return [{ name, role: role as Role, character: role === "cast" ? character : null, photo }];
+      return [{
+        name, role: role as Role, character: role === "cast" ? character : null, photo,
+        imdb: text(c?.imdb, 30) || null, instagram: text(c?.instagram, 100).replace(/^@/, "") || null, website: link(c?.website, `${name}'s website`),
+      }];
     });
 
     const directors: DirectorEntry[] = (Array.isArray(data.directors) ? (data.directors as Raw[]) : []).slice(0, LIMITS.directors).flatMap((d) => {
       const name = text(d?.name, 200);
       const filled = ["bio", "born", "died", "birthplace", "imdb", "instagram", "website", "awards", "photo"].some((k) => text(d?.[k], 3000))
-        || (Array.isArray(d?.links) && (d.links as Raw[]).some((l) => text(l?.url, 500))) || (Array.isArray(d?.stills) && d.stills.length > 0);
+;
       if (!name) {
         if (filled) throw new Invalid("Add the director's name for the details you filled in.");
         return [];
@@ -88,10 +90,6 @@ export function parseOwnFilmExtras(json: string): { ok: true; value: OwnFilmExtr
       const born = text(d?.born, 10) || null;
       const died = text(d?.died, 10) || null;
       if ((born && !isDate(born)) || (died && !isDate(died))) throw new Invalid(`${name}'s dates look like 1975 or 1975-04-23.`);
-      const extra = (Array.isArray(d?.links) ? (d.links as Raw[]) : []).slice(0, LIMITS.links).flatMap((l) => {
-        const url = link(l?.url, `${name}'s links`);
-        return url ? [{ label: text(l?.label, 80) || new URL(url).hostname.replace(/^www\./, ""), url }] : [];
-      });
       const awards = text(d?.awards, 2000) || null;
       if (awards && awards.split(/\r?\n/).filter((l) => l.trim()).length > LIMITS.awards) throw new Invalid(`List up to ${LIMITS.awards} awards for ${name}.`);
       return [{
@@ -103,12 +101,14 @@ export function parseOwnFilmExtras(json: string): { ok: true; value: OwnFilmExtr
         imdb: text(d?.imdb, 30) || null,
         instagram: text(d?.instagram, 100).replace(/^@/, "") || null,
         website: link(d?.website, `${name}'s website`),
-        links: extra,
         awards,
-        stills: stills(d?.stills, `${name}'s stills`),
       }];
     });
-    return { ok: true, value: { cast, directors, stills: stills(data.stills, "Stills") } };
+    const links = (Array.isArray(data.links) ? (data.links as Raw[]) : []).slice(0, LIMITS.links).flatMap((l) => {
+      const url = link(l?.url, "Film links");
+      return url ? [{ label: text(l?.label, 80) || new URL(url).hostname.replace(/^www\./, ""), url }] : [];
+    });
+    return { ok: true, value: { cast, directors, stills: stills(data.stills, "Stills"), links } };
   } catch (e) {
     if (e instanceof Invalid) return { ok: false, message: e.message };
     throw e;

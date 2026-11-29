@@ -7,11 +7,11 @@ import { LIMITS, OWN_FILM_ROLES } from "@/lib/own-film";
 import { submitOwnFilm, type SubmitState } from "../actions";
 import { useResultToast } from "@/components/Toast";
 
-type Cast = { key: number; name: string; role: string; character: string; photo: string };
+type Cast = { key: number; name: string; role: string; character: string; photo: string; imdb: string; instagram: string; website: string };
 type Link = { key: number; label: string; url: string };
 type Director = {
   key: number; name: string; photo: string; bio: string; born: string; died: string; birthplace: string;
-  imdb: string; instagram: string; website: string; awards: string; links: Link[]; stills: { key: number; url: string }[];
+  imdb: string; instagram: string; website: string; awards: string;
 };
 
 /** Rows and blocks the filmmaker can add and remove; the form sends them as one JSON field. */
@@ -26,7 +26,7 @@ function useRows<T extends { key: number }>(initial: T[]) {
   };
 }
 
-const blankDirector = (): Omit<Director, "key"> => ({ name: "", photo: "", bio: "", born: "", died: "", birthplace: "", imdb: "", instagram: "", website: "", awards: "", links: [], stills: [] });
+const blankDirector = (): Omit<Director, "key"> => ({ name: "", photo: "", bio: "", born: "", died: "", birthplace: "", imdb: "", instagram: "", website: "", awards: "" });
 
 /**
  * A filmmaker's own film, in the order a film page shows it: the film, its story, poster and
@@ -38,12 +38,14 @@ export default function OwnFilmForm({ email }: { email: string }) {
   const [poster, setPoster] = useState("");
   const [backdrop, setBackdrop] = useState("");
   const stills = useRows<{ key: number; url: string }>([]);
-  const cast = useRows<Cast>([{ key: 1, name: "", role: "cast", character: "", photo: "" }]);
+  const links = useRows<Link>([]);
+  const cast = useRows<Cast>([{ key: 1, name: "", role: "cast", character: "", photo: "", imdb: "", instagram: "", website: "" }]);
   const directors = useRows<Director>([{ key: 1, ...blankDirector() }]);
   const structured = JSON.stringify({
     stills: stills.rows.map((x) => x.url),
-    cast: cast.rows.map(({ name, role, character, photo }) => ({ name, role, character, photo })),
-    directors: directors.rows.map(({ key: _key, links, stills: ds, ...d }) => ({ ...d, links: links.map(({ label, url }) => ({ label, url })), stills: ds.map((x) => x.url) })),
+    links: links.rows.map(({ label, url }) => ({ label, url })),
+    cast: cast.rows.map(({ key: _key, ...c }) => c),
+    directors: directors.rows.map(({ key: _key, ...d }) => d),
   });
 
   if (state.ok) {
@@ -113,6 +115,19 @@ export default function OwnFilmForm({ email }: { email: string }) {
       </fieldset>
 
       <fieldset>
+        <legend>Film links</legend>
+        <p className="hint">Reviews, interviews, press, festival pages, anything about the film.</p>
+        {links.rows.map((l) => (
+          <div className="form-row" key={l.key}>
+            <input aria-label="Link label" value={l.label} maxLength={80} placeholder="Label" onChange={(e) => links.update(l.key, { label: e.target.value })} />
+            <input aria-label="Link address" type="url" value={l.url} maxLength={500} placeholder="https://" onChange={(e) => links.update(l.key, { url: e.target.value })} />
+            <button type="button" className="button quiet small" onClick={() => links.remove(l.key)}>Remove link</button>
+          </div>
+        ))}
+        {links.rows.length < LIMITS.links ? <button type="button" className="button ghost small" onClick={() => links.add({ label: "", url: "" })}>Add a link</button> : null}
+      </fieldset>
+
+      <fieldset>
         <legend>Cast and crew</legend>
         <p className="hint">Add everyone who should be credited, one row each. Photos are optional.</p>
         {cast.rows.map((c, i) => (
@@ -127,10 +142,15 @@ export default function OwnFilmForm({ email }: { email: string }) {
             </div>
             {c.role === "cast" ? <label className="field">Character<input value={c.character} maxLength={200} onChange={(e) => cast.update(c.key, { character: e.target.value })} /></label> : null}
             <ImageField label="Photo" kind="photo" value={c.photo} onChange={(photo) => cast.update(c.key, { photo })} />
+            <div className="form-row">
+              <label className="field">IMDb ID <span className="hint">Like nm0000229</span><input value={c.imdb} maxLength={30} onChange={(e) => cast.update(c.key, { imdb: e.target.value })} /></label>
+              <label className="field">Instagram<input value={c.instagram} maxLength={100} placeholder="@name" onChange={(e) => cast.update(c.key, { instagram: e.target.value })} /></label>
+            </div>
+            <label className="field">Website or other profile<input type="url" value={c.website} maxLength={500} placeholder="https://" onChange={(e) => cast.update(c.key, { website: e.target.value })} /></label>
             {cast.rows.length > 1 ? <button type="button" className="button quiet small" onClick={() => cast.remove(c.key)}>Remove {c.name || "this person"}</button> : null}
           </div>
         ))}
-        {cast.rows.length < LIMITS.cast ? <button type="button" className="button ghost small" onClick={() => cast.add({ name: "", role: "cast", character: "", photo: "" })}>Add another person</button> : null}
+        {cast.rows.length < LIMITS.cast ? <button type="button" className="button ghost small" onClick={() => cast.add({ name: "", role: "cast", character: "", photo: "", imdb: "", instagram: "", website: "" })}>Add another person</button> : null}
       </fieldset>
 
       <fieldset>
@@ -152,27 +172,6 @@ export default function OwnFilmForm({ email }: { email: string }) {
             </div>
             <label className="field">Website<input type="url" value={d.website} maxLength={500} placeholder="https://" onChange={(e) => directors.update(d.key, { website: e.target.value })} /></label>
             <label className="field">Awards <span className="hint">One per line: award | category | won or nominated | year</span><textarea value={d.awards} rows={3} maxLength={2000} onChange={(e) => directors.update(d.key, { awards: e.target.value })} /></label>
-            <div className="field">
-              <span>Links <span className="hint">Interviews, articles, portfolio</span></span>
-              {d.links.map((l) => (
-                <div className="form-row" key={l.key}>
-                  <input aria-label="Link label" value={l.label} maxLength={80} placeholder="Label" onChange={(e) => directors.update(d.key, { links: d.links.map((x) => (x.key === l.key ? { ...x, label: e.target.value } : x)) })} />
-                  <input aria-label="Link address" type="url" value={l.url} maxLength={500} placeholder="https://" onChange={(e) => directors.update(d.key, { links: d.links.map((x) => (x.key === l.key ? { ...x, url: e.target.value } : x)) })} />
-                  <button type="button" className="button quiet small" onClick={() => directors.update(d.key, { links: d.links.filter((x) => x.key !== l.key) })}>Remove link</button>
-                </div>
-              ))}
-              {d.links.length < LIMITS.links ? <button type="button" className="button ghost small" onClick={() => directors.update(d.key, { links: [...d.links, { key: Date.now() + d.links.length, label: "", url: "" }] })}>Add a link</button> : null}
-            </div>
-            <div className="field">
-              <span>Stills <span className="hint">Photos from their work or behind the scenes</span></span>
-              {d.stills.map((x, n) => (
-                <div className="repeat-row" key={x.key}>
-                  <ImageField label={`Still ${n + 1}`} kind="still" value={x.url} onChange={(url) => directors.update(d.key, { stills: d.stills.map((y) => (y.key === x.key ? { ...y, url } : y)) })} />
-                  <button type="button" className="button quiet small" onClick={() => directors.update(d.key, { stills: d.stills.filter((y) => y.key !== x.key) })}>Remove still</button>
-                </div>
-              ))}
-              {d.stills.length < LIMITS.stills ? <button type="button" className="button ghost small" onClick={() => directors.update(d.key, { stills: [...d.stills, { key: Date.now() + d.stills.length, url: "" }] })}>Add a still</button> : null}
-            </div>
             {directors.rows.length > 1 ? <button type="button" className="button quiet small" onClick={() => directors.remove(d.key)}>Remove {d.name || "this director"}</button> : null}
           </div>
         ))}

@@ -364,9 +364,9 @@ async function applySubmissionDetails(db: SupabaseClient, filmId: string, d: Rec
   });
 
   await attempt("Cast and crew", async () => {
-    let credits: { role: Role; name: string; character: string | null; photo?: string | null }[] = [];
+    let credits: { role: Role; name: string; character: string | null; photo?: string | null; imdb?: string | null; instagram?: string | null }[] = [];
     try { credits = parseCredits(text("credits")); } catch (e) { notes.push(`Credits: ${e instanceof Error ? e.message : "couldn't be read"}`); }
-    credits.push(...((Array.isArray(d.cast) ? d.cast : []) as CastEntry[]).map((c) => ({ role: c.role, name: c.name, character: c.character, photo: c.photo })));
+    credits.push(...((Array.isArray(d.cast) ? d.cast : []) as CastEntry[]).map((c) => ({ role: c.role, name: c.name, character: c.character, photo: c.photo, imdb: c.imdb, instagram: c.instagram })));
     const seen = new Set<string>();
     const { data: existing } = await db.from("credits").select("person_id, role").eq("film_id", filmId);
     for (const c of existing ?? []) seen.add(`${c.person_id}|${c.role}`);
@@ -378,7 +378,7 @@ async function applySubmissionDetails(db: SupabaseClient, filmId: string, d: Rec
         const { error } = await db.from("credits").insert({ film_id: filmId, person_id: person, role: c.role, character: c.character, sort: sort++ });
         if (error) throw new Error(error.message);
       }
-      if (c.photo) await fillPerson(db, person, { photo_url: await adoptImage(db, c.photo) });
+      await fillPerson(db, person, { photo_url: await adoptImage(db, c.photo), imdb_id: c.imdb, instagram: c.instagram });
     }
   });
 

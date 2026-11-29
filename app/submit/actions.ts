@@ -89,6 +89,7 @@ export async function submitOwnFilm(_prev: SubmitState, form: FormData): Promise
     cast: extras.value.cast,
     directors: extras.value.directors,
     stills: extras.value.stills,
+    links: extras.value.links,
     submitted_by: clip(form.get("name"), 200) || null,
     role: clip(form.get("role"), 200) || null,
     email,
