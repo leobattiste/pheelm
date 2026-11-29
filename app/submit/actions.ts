@@ -1,6 +1,7 @@
 "use server";
 
 import { getServerClient, getViewer } from "@/lib/supabase/server";
+import { parseOwnFilmExtras } from "@/lib/own-film";
 
 export type SubmitState = { ok: boolean; message: string };
 
@@ -65,6 +66,9 @@ export async function submitOwnFilm(_prev: SubmitState, form: FormData): Promise
   const type = clip(form.get("type"), 30) || "feature";
   if (!["feature", "documentary", "short", "animation"].includes(type)) return { ok: false, message: "Choose a film type." };
 
+  const extras = parseOwnFilmExtras(clip(form.get("structured"), 40000));
+  if (!extras.ok) return { ok: false, message: extras.message };
+
   const details = {
     type,
     aka: clip(form.get("aka"), 500) || null,
@@ -82,6 +86,10 @@ export async function submitOwnFilm(_prev: SubmitState, form: FormData): Promise
     credits: clip(form.get("credits"), 3000) || null,
     awards: clip(form.get("awards"), 2000) || null,
     watch: clip(form.get("watch"), 2000) || null,
+    cast: extras.value.cast,
+    directors: extras.value.directors,
+    stills: extras.value.stills,
+    links: extras.value.links,
     submitted_by: clip(form.get("name"), 200) || null,
     role: clip(form.get("role"), 200) || null,
     email,

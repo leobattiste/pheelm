@@ -13,6 +13,9 @@ const DETAIL_LABELS: [string, string][] = [
   ["synopsis", "Synopsis"], ["credits", "Credits"], ["awards", "Awards"], ["watch", "Where to watch"],
   ["poster", "Poster"], ["backdrop", "Backdrop"], ["trailer", "Trailer"], ["website", "Website"], ["note", "Note"],
 ];
+type Cast = { name: string; role: string; character: string | null; photo: string | null; imdb: string | null; instagram: string | null; website: string | null };
+type Dir = { name: string; photo: string | null; bio: string | null; born: string | null; died: string | null; birthplace: string | null; imdb: string | null; instagram: string | null; website: string | null; awards: string | null };
+const Img = ({ url }: { url: string }) => <a href={url} target="_blank" rel="noopener noreferrer">{/* eslint-disable-next-line @next/next/no-img-element -- an admin's preview of a member's upload. */}<img src={url} alt="" style={{ height: 64, width: "auto", borderRadius: 6, marginRight: 6 }} /></a>;
 type Submission = {
   id: string; user_id: string | null; title: string; director: string | null; year: number | null; link: string | null; note: string | null;
   status: string; film_id: string | null; created_at: string; reviewed_at: string | null; review_note: string | null; kind: string | null;
@@ -63,6 +66,7 @@ export default async function AdminSubmissions({ searchParams }: { searchParams:
                 <Facts items={details.map(([label, v]) => [label, isLink(v) ? <a key={label} href={v} target="_blank" rel="noopener noreferrer">{v}</a> : String(v)])} />
               </details>
             )}
+            {s.kind === "own" && <Structured details={s.details} />}
             {status === "pending" ? (
               <form action={reviewSubmission} className="form">
                 <input type="hidden" name="id" value={s.id} />
@@ -83,5 +87,31 @@ export default async function AdminSubmissions({ searchParams }: { searchParams:
       }) : <Empty title={status === "pending" ? "Nothing to review" : `Nothing ${STATUSES.find((x) => x.id === status)!.label.toLowerCase()} yet`}>{status === "pending" ? "New submissions appear here." : null}</Empty>}
       <Pager page={page} total={count ?? 0} size={SIZE} href={(p) => `/admin/submissions?status=${status}&page=${p}`} />
     </>
+  );
+}
+
+/** The cast, directors and stills a filmmaker added with the repeatable fields. */
+function Structured({ details }: { details: Record<string, unknown> | null }) {
+  const cast = (Array.isArray(details?.cast) ? details.cast : []) as Cast[];
+  const directors = (Array.isArray(details?.directors) ? details.directors : []) as Dir[];
+  const stills = (Array.isArray(details?.stills) ? details.stills : []) as string[];
+  const links = (Array.isArray(details?.links) ? details.links : []) as { label: string; url: string }[];
+  if (!cast.length && !directors.length && !stills.length && !links.length) return null;
+  return (
+    <details><summary>Cast, directors and stills ({cast.length} people, {directors.length} directors, {stills.length} stills)</summary>
+      {cast.length > 0 && <ul>{cast.map((c, i) => <li key={i}>{c.photo && isLink(c.photo) ? <Img url={c.photo} /> : null}<strong>{c.name}</strong> · {c.role}{c.character ? ` as ${c.character}` : ""}{[c.imdb && `IMDb ${c.imdb}`, c.instagram && `@${c.instagram}`].filter(Boolean).map((x) => ` · ${x}`)}{isLink(c.website) ? <> · <a href={c.website} target="_blank" rel="noopener noreferrer">site</a></> : null}</li>)}</ul>}
+      {directors.map((d, i) => (
+        <div key={i}>
+          <h4>{d.photo && isLink(d.photo) ? <Img url={d.photo} /> : null}{d.name}</h4>
+          <Facts items={[
+            ["Bio", d.bio], ["Born", d.born], ["Died", d.died], ["Birthplace", d.birthplace], ["IMDb", d.imdb], ["Instagram", d.instagram],
+            ["Website", isLink(d.website) ? <a key="w" href={d.website} target="_blank" rel="noopener noreferrer">{d.website}</a> : null],
+            ["Awards", d.awards],
+          ]} />
+        </div>
+      ))}
+      {links.length > 0 && <p>{links.filter((l) => isLink(l.url)).map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8 }}>{l.label}</a>)}</p>}
+      {stills.length > 0 && <p>{stills.filter(isLink).map((u) => <Img key={u} url={u} />)}</p>}
+    </details>
   );
 }

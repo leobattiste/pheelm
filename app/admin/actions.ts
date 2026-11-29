@@ -17,6 +17,8 @@ import { probeTmdbAwards, tmdbEnabled } from "@/lib/tmdb";
 import type { Award, Role, WatchOption } from "@/lib/types";
 import { queueCatalogSnapshot } from "@/lib/catalog-snapshot";
 import { weekStart } from "@/lib/explore";
+import { SUPABASE_URL } from "@/lib/supabase/config";
+import type { CastEntry, DirectorEntry } from "@/lib/own-film";
 
 export type Result = { ok: boolean; message: string };
 
@@ -302,6 +304,108 @@ export async function savePerson(_prev: Result, f: FormData): Promise<Result> {
   }
 }
 
+/** Moves an image a filmmaker uploaded into the catalog's bucket; links to other sites are kept as given. */
+async function adoptImage(db: SupabaseClient, url: string | null | undefined): Promise<string | null> {
+  if (!url) return null;
+  const prefix = `${SUPABASE_URL}/storage/v1/object/public/submission-images/`;
+  if (!url.startsWith(prefix)) return url;
+  const to = `submissions/${crypto.randomUUID()}.webp`;
+  const { error } = await db.storage.from("submission-images").copy(url.slice(prefix.length), to, { destinationBucket: "images" });
+  return error ? url : db.storage.from("images").getPublicUrl(to).data.publicUrl;
+}
+
+/**
+ * Fills a new draft with what the filmmaker sent: the film's details, credits (with photos),
+ * awards, where to watch and stills, and each director's bio, portrait and dates. People who are
+ * already in the catalog keep what they have; only their empty fields are filled. A line that
+ * can't be read is skipped and reported, so one typo never blocks the draft.
+ */
+async function applySubmissionDetails(db: SupabaseClient, filmId: string, d: Record<string, unknown>): Promise<string[]> {
+  const notes: string[] = [];
+  const text = (k: string) => (typeof d[k] === "string" ? (d[k] as string).trim() : "");
+  const attempt = async (what: string, run: () => Promise<unknown>) => {
+    try { await run(); } catch (e) { notes.push(`${what}: ${e instanceof Error ? e.message : "failed"}`); }
+  };
+  const stringList = (v: unknown) => (typeof v === "string" ? v.split(/[,;]/).map((x) => x.trim()).filter(Boolean) : []);
+
+  await attempt("Film details", async () => {
+    const countries = stringList(d.countries).map((c) => countryCode(c)).filter((c): c is string => Boolean(c));
+    const awards: Award[] = [];
+    const watch: WatchOption[] = [];
+    for (const [what, run] of [["Awards", () => awards.push(...parseAwards(text("awards")))], ["Where to watch", () => watch.push(...parseWatch(text("watch")))]] as const) {
+      try { run(); } catch (e) { notes.push(`${what}: ${e instanceof Error ? e.message : "couldn't be read"}`); }
+    }
+    for (const dir of (Array.isArray(d.directors) ? d.directors : []) as DirectorEntry[]) {
+      try { awards.push(...parseAwards(dir.awards ?? "")); } catch (e) { notes.push(`${dir.name}'s awards: ${e instanceof Error ? e.message : "couldn't be read"}`); }
+    }
+    const stills = await Promise.all((Array.isArray(d.stills) ? (d.stills as string[]) : []).map((u) => adoptImage(db, u)));
+    const row: Record<string, unknown> = {
+      ...(text("original_title") ? { original_title: text("original_title") } : {}),
+      ...(["feature", "documentary", "short", "animation"].includes(text("type")) ? { type: text("type") } : {}),
+      ...(typeof d.runtime === "number" ? { runtime: d.runtime } : {}),
+      ...(countries.length ? { countries: [...new Set(countries)] } : {}),
+      ...(stringList(d.languages).length ? { languages: stringList(d.languages) } : {}),
+      ...(stringList(d.genres).length ? { genres: stringList(d.genres) } : {}),
+      ...(text("synopsis") ? { synopsis: text("synopsis") } : {}),
+      ...(text("poster") ? { poster_url: await adoptImage(db, text("poster")) } : {}),
+      ...(text("backdrop") ? { backdrop_url: await adoptImage(db, text("backdrop")) } : {}),
+      ...(text("trailer") ? { trailer_url: text("trailer") } : {}),
+      ...(awards.length ? { awards } : {}),
+      ...(watch.length ? { watch } : {}),
+      ...(stills.length ? { stills: stills.filter(Boolean) } : {}),
+    };
+    if (Object.keys(row).length) {
+      const { error } = await db.from("films").update(row).eq("id", filmId);
+      if (error) throw new Error(error.message);
+    }
+    // These two need the aka and note columns, which not every database has.
+    const extra = { ...(text("aka") ? { aka: text("aka").split(";").map((x) => x.trim()).filter(Boolean) } : {}), ...(text("note") ? { note: text("note").slice(0, 600) } : {}) };
+    if (Object.keys(extra).length) await db.from("films").update(extra).eq("id", filmId);
+  });
+
+  await attempt("Cast and crew", async () => {
+    let credits: { role: Role; name: string; character: string | null; photo?: string | null; imdb?: string | null; instagram?: string | null }[] = [];
+    try { credits = parseCredits(text("credits")); } catch (e) { notes.push(`Credits: ${e instanceof Error ? e.message : "couldn't be read"}`); }
+    credits.push(...((Array.isArray(d.cast) ? d.cast : []) as CastEntry[]).map((c) => ({ role: c.role, name: c.name, character: c.character, photo: c.photo, imdb: c.imdb, instagram: c.instagram })));
+    const seen = new Set<string>();
+    const { data: existing } = await db.from("credits").select("person_id, role").eq("film_id", filmId);
+    for (const c of existing ?? []) seen.add(`${c.person_id}|${c.role}`);
+    let sort = existing?.length ?? 0;
+    for (const c of credits) {
+      const person = await personId(db, c.name);
+      if (!seen.has(`${person}|${c.role}`)) {
+        seen.add(`${person}|${c.role}`);
+        const { error } = await db.from("credits").insert({ film_id: filmId, person_id: person, role: c.role, character: c.character, sort: sort++ });
+        if (error) throw new Error(error.message);
+      }
+      await fillPerson(db, person, { photo_url: await adoptImage(db, c.photo), imdb_id: c.imdb, instagram: c.instagram });
+    }
+  });
+
+  await attempt("Directors", async () => {
+    for (const dir of (Array.isArray(d.directors) ? d.directors : []) as DirectorEntry[]) {
+      const person = await personId(db, dir.name);
+      const { data: has } = await db.from("credits").select("person_id").eq("film_id", filmId).eq("person_id", person).eq("role", "director").maybeSingle();
+      if (!has) await db.from("credits").insert({ film_id: filmId, person_id: person, role: "director", sort: 0 });
+      await fillPerson(db, person, {
+        bio: dir.bio, photo_url: await adoptImage(db, dir.photo), born: dir.born, died: dir.died,
+        birthplace: dir.birthplace, imdb_id: dir.imdb, instagram: dir.instagram,
+        birth_year: dir.born ? Number(dir.born.slice(0, 4)) : null,
+      });
+    }
+  });
+  return notes;
+}
+
+/** Sets a person's fields that are still empty; what the catalog already has wins. */
+async function fillPerson(db: SupabaseClient, id: string, values: Record<string, string | number | null | undefined>) {
+  const wanted = Object.entries(values).filter(([, v]) => v !== null && v !== undefined && v !== "");
+  if (!wanted.length) return;
+  const { data: current } = await db.from("people").select("*").eq("id", id).maybeSingle();
+  const patch = Object.fromEntries(wanted.filter(([k]) => current && k in current && (current[k] === null || current[k] === ""))) ;
+  if (Object.keys(patch).length) await db.from("people").update(patch).eq("id", id);
+}
+
 // Submissions ---------------------------------------------------------------------------------
 
 export async function reviewSubmission(f: FormData) {
@@ -325,19 +429,25 @@ export async function reviewSubmission(f: FormData) {
     }).select("id").single();
     if (filmError || !film) throw new Error(filmError?.message ?? "Could not create draft.");
     if (s.director?.trim()) {
-      const person = await personId(db, s.director.trim());
-      const { error: creditError } = await db.from("credits").insert({ film_id: film.id, person_id: person, role: "director", sort: 0 });
-      if (creditError) throw new Error(creditError.message);
+      // "Director" can list several people, separated by commas.
+      const names = [...new Set((s.kind === "own" ? s.director.split(",") : [s.director]).map((n: string) => n.trim()).filter(Boolean))] as string[];
+      for (const [i, name] of names.entries()) {
+        const person = await personId(db, name);
+        const { error: creditError } = await db.from("credits").insert({ film_id: film.id, person_id: person, role: "director", sort: i });
+        if (creditError) throw new Error(creditError.message);
+      }
     }
     if (tmdbEnabled && s.director?.trim()) {
       try { await importFilm(db, film.id); } catch (error) { console.error("Submitted film metadata import:", error); }
     }
+    // The filmmaker's own details go on after the metadata import, so what they sent wins.
+    const notes = s.kind === "own" && s.details ? await applySubmissionDetails(db, film.id, s.details as Record<string, unknown>) : [];
     const { error: updateError } = await db.from("submissions").update({
       status: "approved", reviewed_at: new Date().toISOString(),
       review_note: reviewNote, reviewed_by: reviewer?.id ?? null, film_id: film.id,
     }).eq("id", id);
     if (updateError) throw new Error(updateError.message);
-    await logAdminActivity(db, "Approved submission", "submission", id, s.title);
+    await logAdminActivity(db, "Approved submission", "submission", id, notes.length ? `${s.title} · skipped: ${notes.join("; ")}`.slice(0, 600) : s.title);
     refresh();
     redirect(`/admin/films/${film.id}`);
   }
