@@ -13,7 +13,7 @@ export const OWN_FILM_ROLES: { value: Role; label: string }[] = [
 export const LIMITS = { cast: 60, directors: 4, stills: 12, links: 8, awards: 12 };
 
 export type Link = { label: string; url: string };
-export type CastEntry = { name: string; role: Role; character: string | null; photo: string | null; imdb: string | null; instagram: string | null; website: string | null };
+export type CastEntry = { name: string; role: Role; character: string | null; photo: string | null; bio: string | null; born: string | null; birthplace: string | null; instagram: string | null; website: string | null };
 export type DirectorEntry = {
   name: string;
   photo: string | null;
@@ -21,7 +21,6 @@ export type DirectorEntry = {
   born: string | null;
   died: string | null;
   birthplace: string | null;
-  imdb: string | null;
   instagram: string | null;
   website: string | null;
   awards: string | null;
@@ -73,15 +72,17 @@ export function parseOwnFilmExtras(json: string): { ok: true; value: OwnFilmExtr
       }
       const role = text(c?.role, 30);
       if (!roles.has(role)) throw new Invalid(`Choose a role for ${name}.`);
+      const born = text(c?.born, 10);
+      if (born && !isDate(born)) throw new Invalid(`${name}'s birth date looks like 1975 or 1975-04-23.`);
       return [{
         name, role: role as Role, character: role === "cast" ? character : null, photo,
-        imdb: text(c?.imdb, 30) || null, instagram: text(c?.instagram, 100).replace(/^@/, "") || null, website: link(c?.website, `${name}'s website`),
+        bio: text(c?.bio, 3000) || null, born: text(c?.born, 10) || null, birthplace: text(c?.birthplace, 200) || null, instagram: text(c?.instagram, 100).replace(/^@/, "") || null, website: link(c?.website, `${name}'s website`),
       }];
     });
 
     const directors: DirectorEntry[] = (Array.isArray(data.directors) ? (data.directors as Raw[]) : []).slice(0, LIMITS.directors).flatMap((d) => {
       const name = text(d?.name, 200);
-      const filled = ["bio", "born", "died", "birthplace", "imdb", "instagram", "website", "awards", "photo"].some((k) => text(d?.[k], 3000))
+      const filled = ["bio", "born", "died", "birthplace", "instagram", "website", "awards", "photo"].some((k) => text(d?.[k], 3000))
 ;
       if (!name) {
         if (filled) throw new Invalid("Add the director's name for the details you filled in.");
@@ -98,7 +99,6 @@ export function parseOwnFilmExtras(json: string): { ok: true; value: OwnFilmExtr
         bio: text(d?.bio, 3000) || null,
         born, died,
         birthplace: text(d?.birthplace, 200) || null,
-        imdb: text(d?.imdb, 30) || null,
         instagram: text(d?.instagram, 100).replace(/^@/, "") || null,
         website: link(d?.website, `${name}'s website`),
         awards,

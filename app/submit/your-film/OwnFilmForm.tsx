@@ -7,11 +7,11 @@ import { LIMITS, OWN_FILM_ROLES } from "@/lib/own-film";
 import { submitOwnFilm, type SubmitState } from "../actions";
 import { useResultToast } from "@/components/Toast";
 
-type Cast = { key: number; name: string; role: string; character: string; photo: string; imdb: string; instagram: string; website: string };
+type Cast = { key: number; name: string; role: string; character: string; photo: string; bio: string; born: string; birthplace: string; instagram: string; website: string };
 type Link = { key: number; label: string; url: string };
 type Director = {
   key: number; name: string; photo: string; bio: string; born: string; died: string; birthplace: string;
-  imdb: string; instagram: string; website: string; awards: string;
+  instagram: string; website: string; awards: string;
 };
 
 /** Rows and blocks the filmmaker can add and remove; the form sends them as one JSON field. */
@@ -26,7 +26,7 @@ function useRows<T extends { key: number }>(initial: T[]) {
   };
 }
 
-const blankDirector = (): Omit<Director, "key"> => ({ name: "", photo: "", bio: "", born: "", died: "", birthplace: "", imdb: "", instagram: "", website: "", awards: "" });
+const blankDirector = (): Omit<Director, "key"> => ({ name: "", photo: "", bio: "", born: "", died: "", birthplace: "", instagram: "", website: "", awards: "" });
 
 /**
  * A filmmaker's own film, in the order a film page shows it: the film, its story, poster and
@@ -39,7 +39,7 @@ export default function OwnFilmForm({ email }: { email: string }) {
   const [backdrop, setBackdrop] = useState("");
   const stills = useRows<{ key: number; url: string }>([]);
   const links = useRows<Link>([]);
-  const cast = useRows<Cast>([{ key: 1, name: "", role: "cast", character: "", photo: "", imdb: "", instagram: "", website: "" }]);
+  const cast = useRows<Cast>([{ key: 1, name: "", role: "cast", character: "", photo: "", bio: "", born: "", birthplace: "", instagram: "", website: "" }]);
   const directors = useRows<Director>([{ key: 1, ...blankDirector() }]);
   const structured = JSON.stringify({
     stills: stills.rows.map((x) => x.url),
@@ -143,14 +143,18 @@ export default function OwnFilmForm({ email }: { email: string }) {
             {c.role === "cast" ? <label className="field">Character<input value={c.character} maxLength={200} onChange={(e) => cast.update(c.key, { character: e.target.value })} /></label> : null}
             <ImageField label="Photo" kind="photo" value={c.photo} onChange={(photo) => cast.update(c.key, { photo })} />
             <div className="form-row">
-              <label className="field">IMDb ID <span className="hint">Like nm0000229</span><input value={c.imdb} maxLength={30} onChange={(e) => cast.update(c.key, { imdb: e.target.value })} /></label>
+              <label className="field">Born <span className="hint">1975 or 1975-04-23</span><input value={c.born} maxLength={10} onChange={(e) => cast.update(c.key, { born: e.target.value })} /></label>
+              <label className="field">Birthplace<input value={c.birthplace} maxLength={200} onChange={(e) => cast.update(c.key, { birthplace: e.target.value })} /></label>
+            </div>
+            <div className="form-row">
               <label className="field">Instagram<input value={c.instagram} maxLength={100} placeholder="@name" onChange={(e) => cast.update(c.key, { instagram: e.target.value })} /></label>
             </div>
+            <label className="field">Bio<textarea value={c.bio} rows={3} maxLength={3000} onChange={(e) => cast.update(c.key, { bio: e.target.value })} /></label>
             <label className="field">Website or other profile<input type="url" value={c.website} maxLength={500} placeholder="https://" onChange={(e) => cast.update(c.key, { website: e.target.value })} /></label>
             {cast.rows.length > 1 ? <button type="button" className="button quiet small" onClick={() => cast.remove(c.key)}>Remove {c.name || "this person"}</button> : null}
           </div>
         ))}
-        {cast.rows.length < LIMITS.cast ? <button type="button" className="button ghost small" onClick={() => cast.add({ name: "", role: "cast", character: "", photo: "", imdb: "", instagram: "", website: "" })}>Add another person</button> : null}
+        {cast.rows.length < LIMITS.cast ? <button type="button" className="button ghost small" onClick={() => cast.add({ name: "", role: "cast", character: "", photo: "", bio: "", born: "", birthplace: "", instagram: "", website: "" })}>Add another person</button> : null}
       </fieldset>
 
       <fieldset>
@@ -167,7 +171,6 @@ export default function OwnFilmForm({ email }: { email: string }) {
             </div>
             <label className="field">Birthplace<input value={d.birthplace} maxLength={200} onChange={(e) => directors.update(d.key, { birthplace: e.target.value })} /></label>
             <div className="form-row">
-              <label className="field">IMDb ID <span className="hint">Like nm0000229</span><input value={d.imdb} maxLength={30} onChange={(e) => directors.update(d.key, { imdb: e.target.value })} /></label>
               <label className="field">Instagram<input value={d.instagram} maxLength={100} placeholder="@name" onChange={(e) => directors.update(d.key, { instagram: e.target.value })} /></label>
             </div>
             <label className="field">Website<input type="url" value={d.website} maxLength={500} placeholder="https://" onChange={(e) => directors.update(d.key, { website: e.target.value })} /></label>
