@@ -13,8 +13,8 @@ const DETAIL_LABELS: [string, string][] = [
   ["synopsis", "Synopsis"], ["credits", "Credits"], ["awards", "Awards"], ["watch", "Where to watch"],
   ["poster", "Poster"], ["backdrop", "Backdrop"], ["trailer", "Trailer"], ["website", "Website"], ["note", "Note"],
 ];
-type Cast = { name: string; role: string; character: string | null; photo: string | null; imdb: string | null; instagram: string | null; website: string | null };
-type Dir = { name: string; photo: string | null; bio: string | null; born: string | null; died: string | null; birthplace: string | null; imdb: string | null; instagram: string | null; website: string | null; awards: string | null };
+type Cast = { name: string; role: string; character: string | null; photo: string | null; bio: string | null; born: string | null; birthplace: string | null; instagram: string | null; website: string | null };
+type Dir = { name: string; photo: string | null; bio: string | null; born: string | null; died: string | null; birthplace: string | null; instagram: string | null; website: string | null; awards: string | null };
 const Img = ({ url }: { url: string }) => <a href={url} target="_blank" rel="noopener noreferrer">{/* eslint-disable-next-line @next/next/no-img-element -- an admin's preview of a member's upload. */}<img src={url} alt="" style={{ height: 64, width: "auto", borderRadius: 6, marginRight: 6 }} /></a>;
 type Submission = {
   id: string; user_id: string | null; title: string; director: string | null; year: number | null; link: string | null; note: string | null;
@@ -99,12 +99,12 @@ function Structured({ details }: { details: Record<string, unknown> | null }) {
   if (!cast.length && !directors.length && !stills.length && !links.length) return null;
   return (
     <details><summary>Cast, directors and stills ({cast.length} people, {directors.length} directors, {stills.length} stills)</summary>
-      {cast.length > 0 && <ul>{cast.map((c, i) => <li key={i}>{c.photo && isLink(c.photo) ? <Img url={c.photo} /> : null}<strong>{c.name}</strong> · {c.role}{c.character ? ` as ${c.character}` : ""}{[c.imdb && `IMDb ${c.imdb}`, c.instagram && `@${c.instagram}`].filter(Boolean).map((x) => ` · ${x}`)}{isLink(c.website) ? <> · <a href={c.website} target="_blank" rel="noopener noreferrer">site</a></> : null}</li>)}</ul>}
+      {cast.length > 0 && <ul>{cast.map((c, i) => <li key={i}>{c.photo && isLink(c.photo) ? <Img url={c.photo} /> : null}<strong>{c.name}</strong> · {c.role}{c.character ? ` as ${c.character}` : ""}{[c.born && `b. ${c.born}`, c.birthplace, c.instagram && `@${c.instagram}`].filter(Boolean).map((x) => ` · ${x}`)}{isLink(c.website) ? <> · <a href={c.website} target="_blank" rel="noopener noreferrer">site</a></> : null}</li>)}</ul>}
       {directors.map((d, i) => (
         <div key={i}>
           <h4>{d.photo && isLink(d.photo) ? <Img url={d.photo} /> : null}{d.name}</h4>
           <Facts items={[
-            ["Bio", d.bio], ["Born", d.born], ["Died", d.died], ["Birthplace", d.birthplace], ["IMDb", d.imdb], ["Instagram", d.instagram],
+            ["Bio", d.bio], ["Born", d.born], ["Died", d.died], ["Birthplace", d.birthplace], ["Instagram", d.instagram],
             ["Website", isLink(d.website) ? <a key="w" href={d.website} target="_blank" rel="noopener noreferrer">{d.website}</a> : null],
             ["Awards", d.awards],
           ]} />
