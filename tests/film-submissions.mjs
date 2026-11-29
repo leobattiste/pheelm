@@ -14,7 +14,11 @@ const source = ts.transpileModule(fs.readFileSync('app/submit/actions.ts', 'utf8
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
 const exports = {};
+const transpile = (file) => ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+const ownFilm = {};
+vm.runInNewContext(transpile('lib/own-film.ts'), { exports: ownFilm, URL, require: () => ({}) });
 vm.runInNewContext(source, { exports, FormData, require: (name) => {
+  if (name === '@/lib/own-film') return ownFilm;
   assert.equal(name, '@/lib/supabase/server');
   return { getServerClient: async () => db, getViewer: async () => (signedIn ? { id: 'qa-member', email: null, user_metadata: {}, app_metadata: {} } : null) };
 } });
@@ -33,7 +37,26 @@ assert.equal(saved.user_id, 'qa-member');
 for (const key of ['type', 'aka', 'note', 'backdrop', 'synopsis', 'credits', 'awards', 'watch']) assert.equal(saved.details[key], details[key]);
 assert.equal(saved.details.runtime, 93);
 assert.equal(saved.details.submitted_by, details.name);
+const up = 'https://x.supabase.co/storage/v1/object/public/submission-images/u/a.webp';
+const structured = { stills: [up, ''], cast: [
+  { name: 'Ada Obi', role: 'cast', character: 'Mother', photo: up }, { name: 'Kemi Bello', role: 'editor', character: 'ignored', photo: '' }, { name: '', role: 'cast', character: '', photo: '' },
+], directors: [{ name: 'QA Director', bio: 'Born in Lagos.', born: '1975-04-23', photo: up, instagram: '@qa', awards: 'QA Fest | Best Film | won | 2020', links: [{ label: '', url: 'https://example.invalid/interview' }, { label: 'x', url: '' }], stills: [up] }] };
 rows = [];
+assert.equal((await exports.submitOwnFilm(state, form({ ...details, structured: JSON.stringify(structured) }))).ok, true);
+const s2 = rows[0].row.details;
+assert.equal(JSON.stringify(s2.stills), JSON.stringify([up]));
+assert.equal(s2.cast.length, 2);
+assert.equal(s2.cast[0].photo, up);
+assert.equal(s2.cast[1].character, null, 'Only cast have characters');
+assert.equal(s2.directors[0].instagram, 'qa');
+assert.equal(s2.directors[0].links[0].label, 'example.invalid');
+assert.equal(s2.directors[0].links.length, 1);
+rows = [];
+for (const bad of [{ cast: [{ name: 'A', role: 'villain' }] }, { cast: [{ name: '', character: 'x' }] }, { cast: [{ name: 'A', role: 'cast', photo: 'javascript:alert(1)' }] }, { directors: [{ name: 'D', born: 'long ago' }] }, { directors: [{ bio: 'no name' }] }, { stills: ['ftp://x'] }]) {
+  assert.equal((await exports.submitOwnFilm(state, form({ ...details, structured: JSON.stringify(bad) }))).ok, false, JSON.stringify(bad));
+}
+assert.equal((await exports.submitOwnFilm(state, form({ ...details, structured: '{nope' }))).ok, false);
+assert.equal(rows.length, 0);
 for (const invalid of [{ runtime: '-1' }, { runtime: '1.5' }, { runtime: '0' }, { type: 'invalid' }, { backdrop: 'javascript:alert(1)' }, { rights: '' }, { year: 'bad' }, { email: 'bad' }]) {
   assert.equal((await exports.submitOwnFilm(state, form(invalid))).ok, false);
   assert.equal(rows.length, 0);
