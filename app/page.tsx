@@ -36,34 +36,14 @@ const ICONIC = [
 
 // The four parts of Pheelm, each with a screenshot of its real page (public/home).
 const FEATURES: HomeFeature[] = [
-  { id: "films", shot: "films", title: "Films", intro: "Discover films by Black directors from around the world.",
-    alt: "The Films page: a search bar, filters and film posters.",
-    features: [
-      { title: "Feed", text: "Discover feature films across genres, generations, and styles." },
-      { title: "Search & Filter", text: "Find films by type, genre, country, decade, and other details." },
-      { title: "About", text: "Explore synopses, cast and crew, trailers, and where to watch." },
-    ] },
-  { id: "directors", shot: "directors", title: "Directors", intro: "Learn more about the people behind your favorite films.",
-    alt: "The Directors page: cards for directors such as Spike Lee, Charles Burnett and Ousmane Sembène, each with posters of their films.",
-    features: [
-      { title: "Directory", text: "Discover Black filmmakers from around the world." },
-      { title: "Biography", text: "Learn about their backgrounds, careers, and contributions to cinema." },
-      { title: "Filmography", text: "Explore their films and creative work." },
-    ] },
-  { id: "watchlists", shot: "watchlists", title: "Watchlists", intro: "Create and share your own watchlists, or explore watchlists made by the community.",
-    alt: "The Watchlists page: community watchlists such as The Birth of African Cinema and Nollywood, each with three posters.",
-    features: [
-      { title: "Collection", text: "Organize films into personalized watchlists." },
-      { title: "Following", text: "Discover and follow watchlists created by other film enthusiasts." },
-      { title: "Collaboration", text: "Create watchlists together with other members." },
-    ] },
-  { id: "members", shot: "members", title: "Members", intro: "Create your profile, share your love for cinema, and connect with other film enthusiasts.",
-    alt: "Leo's profile on Pheelm: his photo, name and handle, and his watchlists.",
-    features: [
-      { title: "Profile", text: "Create a personal profile and share your interests with the community." },
-      { title: "Community", text: "Connect with other film enthusiasts who share your passion for cinema." },
-      { title: "Conversation", text: "Share your thoughts, reply to comments, and join discussions about films." },
-    ] },
+  { id: "films", shot: "films", title: "Films", intro: "Discover films by Black directors from around the world, explore different genres and generations, learn about each film, and find where to watch.",
+    alt: "The Films page: a search bar, filters and film posters." },
+  { id: "directors", shot: "directors", title: "Directors", intro: "Discover the people behind your favorite films, learn about their backgrounds, careers, and explore their filmographies.",
+    alt: "The Directors page: cards for directors such as Spike Lee, Charles Burnett and Ousmane Sembène, each with posters of their films." },
+  { id: "watchlists", shot: "watchlists", title: "Watchlists", intro: "Organize films into personalized watchlists, discover and follow collections created by the community, and collaborate with other members.",
+    alt: "The Watchlists page: community watchlists such as The Birth of African Cinema and Nollywood, each with three posters." },
+  { id: "members", shot: "members", title: "Members", intro: "Create your personal profile, connect with other film enthusiasts, share your thoughts, and engage in conversations about cinema.",
+    alt: "Leo's profile on Pheelm: his photo, name and handle, and his watchlists." },
 ];
 
 /**

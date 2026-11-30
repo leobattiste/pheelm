@@ -1,12 +1,10 @@
 export type HomeFeature = {
   id: string; title: string; intro: string; alt: string; shot: string;
-  features: { title: string; text: string }[];
 };
 
 /**
  * The features section on the home page: the four parts of Pheelm as a grid of cards. Each card shows a
- * screenshot of the real page (in the visitor's theme), what that part is for, and three things you
- * can do there. Two cards across on wide screens, one on phones. Nothing to click, so it needs no
+ * screenshot of the real page (in the visitor's theme) and a single description of what that part is for. Two cards across on wide screens, one on phones. Nothing to click, so it needs no
  * script. Screenshots live in public/home (scripts/capture-home-screenshots.mjs).
  */
 export default function FeatureGrid({ features }: { features: HomeFeature[] }) {
@@ -27,14 +25,6 @@ export default function FeatureGrid({ features }: { features: HomeFeature[] }) {
               <img className="shot-dark" src={`/home/${f.shot}-dark.webp`} alt={f.alt} width={1600} height={1600} loading="lazy" decoding="async" />
               <img className="shot-light" src={`/home/${f.shot}-light.webp`} alt={f.alt} width={1600} height={1600} loading="lazy" decoding="async" />
             </figure>
-            <ul className="hf-list">
-              {f.features.map((x) => (
-                <li key={x.title} className="hf-item">
-                  <h4>{x.title}</h4>
-                  <p>{x.text}</p>
-                </li>
-              ))}
-            </ul>
           </li>
         ))}
       </ul>
