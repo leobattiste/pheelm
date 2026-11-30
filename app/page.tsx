@@ -124,8 +124,8 @@ export default async function Home() {
       <div className="home-block">
       <section className="statement is-cta" aria-labelledby="join-title">
         <div className="statement-body cta-card">
-          <h2 id="join-title">Create your free account.</h2>
-          <p>Save films, create watchlists, follow directors, and make Pheelm your own.</p>
+          <h2 id="join-title">{EARLY_ACCESS ? "Sign up to get early access" : "Create your free account."}</h2>
+          <p>{EARLY_ACCESS ? "Sign up to discover films, create watchlists, follow directors, and connect with other film enthusiasts." : "Save films, create watchlists, follow directors, and make Pheelm your own."}</p>
           <div className="actions">
             <EarlyAccessButton />
           </div>

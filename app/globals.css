@@ -1777,12 +1777,12 @@ a.person-row-name:hover { text-decoration: underline; text-underline-offset: 0.2
   img { -webkit-touch-callout: none; }
 }
 
-/* Signed in: the Films, Directors and Collections pages start with their content; the titles stay
+/* Films, Directors and Watchlists start with their content for everyone; the titles stay
    for screen readers. */
-html[data-auth="in"] .intro-head {
+:root:root .page-head.intro-head {
   position: absolute; padding: 0; margin: 0; border: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
-html[data-auth="in"] .intro-head + .section-head { margin-top: var(--space-16); }
+.intro-head + .section-head { margin-top: var(--space-16); }
 
 /* Collections: Create and Filters, a description that opens into an essay, "+2" curators. */
 .feed-tabs { display: flex; gap: var(--space-8); margin-right: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
@@ -2813,7 +2813,9 @@ html:has(.early-gate) { scroll-snap-type: y proximity; }
 .faq-card[open] .faq-mark::after { transform: rotate(0deg); }
 @media (prefers-reduced-motion: reduce) { .faq-mark::before, .faq-mark::after { transition: none; } }
 .faq-card p { margin-top: var(--space-12); color: var(--ink); max-width: 64ch; }
-.statement.is-cta .cta-card { padding: calc(var(--space-40) * 3) clamp(var(--space-24), 4vw, var(--space-48)); }
+.statement.is-cta .cta-card { padding: calc(var(--space-40) * 3) clamp(var(--space-24), 4vw, var(--space-48)); justify-items: center; text-align: center; }
+.statement.is-cta .cta-card .actions { justify-content: center; }
+.statement.is-cta .cta-card p { margin-inline: auto; }
 
 /* Home, features: the four parts of Pheelm as a grid of cards. Each card has the part's name and
    intro, a stage where the real page peeks in from the corner, then three things you can do there.
