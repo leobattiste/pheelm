@@ -2781,6 +2781,7 @@ html[data-chrome="app"] .welcome-foot {
 .early-gate .statement-body, .statement.is-cta .statement-body, .faq-body { width: 100%; max-width: var(--home-width); margin-inline: auto; justify-items: start; text-align: left; }
 .early-gate .statement .actions, .statement.is-cta .actions { justify-content: flex-start; }
 .early-gate .statement p, .statement.is-cta p { margin-inline: 0; max-width: 60ch; }
+.home-lead .statement p, .home-block > .statement p { color: var(--ink); }
 
 /* Spacing: every home section sits the same distance from the one before; the hero gets the most room. */
 :root { --home-gap: clamp(96px, 13vw, 184px); }
@@ -2811,7 +2812,7 @@ html:has(.early-gate) { scroll-snap-type: y proximity; }
 .faq-mark::after { transform: rotate(90deg); }
 .faq-card[open] .faq-mark::after { transform: rotate(0deg); }
 @media (prefers-reduced-motion: reduce) { .faq-mark::before, .faq-mark::after { transition: none; } }
-.faq-card p { margin-top: var(--space-12); color: var(--muted); max-width: 64ch; }
+.faq-card p { margin-top: var(--space-12); color: var(--ink); max-width: 64ch; }
 .statement.is-cta .cta-card { padding: calc(var(--space-40) * 3) clamp(var(--space-24), 4vw, var(--space-48)); }
 
 /* Home, features: the four parts of Pheelm as a grid of cards. Each card has the part's name and
@@ -2826,7 +2827,7 @@ html:has(.early-gate) { scroll-snap-type: y proximity; }
 .hf-card { display: grid; gap: var(--space-24); align-content: start; min-width: 0; }
 .hf-card-head { display: grid; gap: var(--space-8); }
 .hf-card-head h3 { font-size: var(--t-xl); }
-.hf-panel-intro { color: var(--muted); max-width: 52ch; }
+.hf-panel-intro { color: var(--ink); max-width: 52ch; }
 
 .hf-stage {
   position: relative; margin: 0; overflow: hidden; aspect-ratio: 1 / 1;
