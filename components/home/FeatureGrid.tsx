@@ -12,7 +12,6 @@ export default function FeatureGrid({ features }: { features: HomeFeature[] }) {
     <section className="hf" aria-labelledby="hf-title">
       <div className="hf-head">
         <h2 id="hf-title">A space to support Black filmmakers around the world.</h2>
-        <p>Four ways to discover, save and share films by Black directors.</p>
       </div>
       <ul className="hf-grid">
         {features.map((f) => (
