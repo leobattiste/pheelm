@@ -3671,3 +3671,20 @@ html:root:root:root:root:root:root .motw-grid .film-card-title { overflow: visib
 .image-field-inputs input[type="url"] { flex: 1 1 12rem; min-width: 0; }
 .image-field-preview { height: 5rem; width: auto; max-width: 8rem; border-radius: var(--r); object-fit: cover; }
 .image-field-preview.photo { width: 4rem; height: 5rem; }
+
+/* Mobile homepage CTA: plain content aligned to the same gutter as the other sections. */
+@media (max-width: 639px) {
+  :root:root:root:root .statement.is-cta .cta-card {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    justify-items: start;
+    text-align: left;
+  }
+  .statement.is-cta .cta-card .actions { justify-content: flex-start; }
+  .statement.is-cta .cta-card p { margin-inline: 0; }
+}
