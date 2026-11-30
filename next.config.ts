@@ -45,6 +45,8 @@ const nextConfig: NextConfig = {
       { source: "/collections", destination: "/watchlists", permanent: true },
       // Search now lives on the Films and Directors pages, where the words carry over.
       { source: "/search", destination: "/films", permanent: false },
+      // Explore was removed; Films is where browsing starts.
+      { source: "/explore", destination: "/films", permanent: true },
       { source: "/journal", destination: "/", permanent: true },
       { source: "/journal/:slug*", destination: "/", permanent: true },
     ];
