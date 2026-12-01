@@ -3760,7 +3760,7 @@ html:root:root:root:root:root:root .fhero .film-actions { display: flex; flex-wr
 html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > :is(.pill-button, .round-button),
 html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .more-menu > .round-button {
   height: 52px; min-height: 52px; color: #fff; box-shadow: none;
-  border: 1px solid rgb(255 255 255 / 0.14) !important; background: rgb(255 255 255 / 0.14) !important;
+  border: 0 !important; background: rgb(255 255 255 / 0.14) !important;
   -webkit-backdrop-filter: blur(16px) !important; backdrop-filter: blur(16px) !important;
 }
 html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .pill-button { flex: 1; width: auto; justify-content: center; padding: 0 var(--space-16); font-size: var(--t-md); }
@@ -3810,3 +3810,23 @@ html:root:root:root:root:root :is(.button:not(.ghost):not(.quiet):not(.danger), 
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html:root:root:root:root:root .button:not(.ghost):not(.quiet):not(.danger) svg { color: var(--on-ink); }
+
+/* ---- One secondary control ----
+   Every secondary button on the page (film hero, film bar, back-to-top, cards, chips, toggles) is the same flat glass: a white-ink fill
+   at 14% with a light blur and no border. A control that sits on a blurred layer (menu bar, sheets, modals, ⋯ menus, toasts) has no
+   fill of its own: the layer is the glass. Primary and selected controls stay solid. */
+html:root:root:root:root:root:root :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .back-to-top, .theme-toggle button, .grid-toggle button, .segmented button, .quick-save):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="page"], .button.primary, .xhero-play)) {
+  background: color-mix(in srgb, var(--ink) 14%, transparent) !important; border: 0 !important; box-shadow: none !important;
+  -webkit-backdrop-filter: blur(16px) !important; backdrop-filter: blur(16px) !important; color: var(--ink);
+}
+html:root:root:root:root:root:root :is(.menu-sheet, .modal, .more-panel, .search-dialog, .tab-bar, .toast, .catalog-suggestions) :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .theme-toggle, .theme-toggle button, .grid-toggle, .grid-toggle button, .segmented, .segmented button, .icon-button):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="page"], .button.primary)) {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html:root:root:root:root:root:root :is(.theme-toggle, .grid-toggle, .segmented):not(:where(.film-card *)) { background: transparent !important; border: 0 !important; }
+html:root:root:root:root:root:root :is(.theme-toggle, .grid-toggle, .segmented) :is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]) { background: var(--ink) !important; color: var(--on-ink); border: 0 !important; }
+html:root:root:root:root:root:root .film-bar :is(.round-button, .pill-button):not([aria-pressed="true"]) { background: color-mix(in srgb, var(--ink) 14%, transparent) !important; -webkit-backdrop-filter: blur(16px) !important; backdrop-filter: blur(16px) !important; }
+/* The theme and grid options: no outline; no fill of their own on a blurred layer, glass elsewhere; the chosen one is solid. */
+html:root:root:root:root:root:root:root:root:root:root:root:root .option-dots > button:not([aria-checked="true"]) { border: 0 !important; background: color-mix(in srgb, var(--ink) 14%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html:root:root:root:root:root:root:root:root:root:root:root:root :is(.menu-sheet, .modal, .more-panel, .search-dialog, .tab-bar) .option-dots > button:not([aria-checked="true"]) { background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:root:root:root:root:root:root:root:root:root:root:root:root .option-dots > button[aria-checked="true"] { border: 0 !important; }
