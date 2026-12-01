@@ -3777,3 +3777,6 @@ html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .m
 /* Film hero: muted trailer fills the card (16:9 scaled to cover the 2:3 frame) once it's ready. */
 .fhero-video { position: absolute; top: 50%; left: 50%; height: 100%; width: calc(100% * 16 / 9 * 3 / 2); min-width: 100%; transform: translate(-50%, -50%); border: 0; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; }
 .fhero-video.is-ready { opacity: 1; }
+
+/* Film hero: the trailer button is solid white. */
+html:root:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .xhero-play { background: #fff !important; border-color: #fff !important; color: #000; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
