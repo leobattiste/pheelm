@@ -3844,3 +3844,11 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root .fhero .fi
 html:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.menu-sheet, .modal, .more-panel, .search-dialog, .tab-bar, .toast, .catalog-suggestions) :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .option-dots > button):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="page"], .button.primary)) {
   background: transparent !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
+
+/* ---- The same 1px outline everywhere ----
+   Floating layers (menu bar, film bar, back-to-top, ⋯ menus, sheets, modals, search, toasts) and every secondary control, fields
+   included, wherever it sits, carry the same 1px outline at 14% ink. Controls on a blurred layer keep no fill of their own. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.tab-bar, .film-bar, .back-to-top, .more-panel, .menu-sheet, .modal, .search-dialog, .toast, .catalog-suggestions),
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .quick-save, .option-dots > button, .button.ghost, select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"])):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="page"], .button.primary, .xhero-play, .more-panel > *, .tab)) {
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
+}
