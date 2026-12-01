@@ -3712,11 +3712,18 @@ html:root:root:root:root:root:root .xhero-actions :is(.pill-button, .more-button
 html:root:root:root:root:root:root .xhero-actions .more-button { width: 52px; padding: 0; background: rgb(255 255 255 / 0.14) !important; border-color: rgb(255 255 255 / 0.14) !important; }
 html:root:root:root:root:root:root .xhero-actions .pill-button[aria-pressed="true"] { background: #fff; color: #000; }
 
-/* Chips under the carousel, and row headings that open the full list. */
-.xchips { display: flex; gap: var(--control-gap); overflow-x: auto; scrollbar-width: none; padding-top: var(--space-32); padding-bottom: var(--space-4); }
-.xchips::-webkit-scrollbar { display: none; }
-.xchips .chip { flex: none; }
-.xpanel[hidden] { display: none; }
+/* Row headings that open the full list. */
 .row-chevron { display: inline-flex; align-items: center; gap: var(--space-4); color: inherit; }
 .row-chevron svg { width: 0.9em; height: 0.9em; transition: transform 0.2s var(--ease); }
 .row-chevron:hover svg { transform: translateX(3px); }
+
+/* Explore tiles for streaming services and decades: the same 2:3 frame and caption as a poster. */
+.xtile a { display: grid; gap: var(--space-8); color: inherit; }
+.xtile-art { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%; aspect-ratio: 2 / 3; border-radius: var(--r); transition: transform 0.2s var(--ease); }
+.xtile a:hover .xtile-art { transform: translateY(-2px); }
+.xtile a:active .xtile-art { transform: scale(0.97); }
+html:root:root:root .xtile-art.browse-card { aspect-ratio: 2 / 3; padding: 0; justify-content: center; align-items: center; }
+.xtile-art.is-service { background: radial-gradient(120% 80% at 50% 30%, #2a2a2a, #0d0d0d); }
+.xtile-art.is-service img { width: 58%; aspect-ratio: 1; border-radius: 22%; object-fit: cover; box-shadow: 0 10px 30px rgb(0 0 0 / 0.45); }
+.xtile-initial { font-size: var(--t-3xl); font-weight: 700; color: #fff; }
+.xtile-name { overflow: hidden; font-size: var(--t-md); text-overflow: ellipsis; white-space: nowrap; }

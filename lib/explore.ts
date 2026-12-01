@@ -4,7 +4,6 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { getCommunityCollections, MIN_FILMS, type CommunityCollection } from "@/lib/community";
 import { getDirectors, getFilms, toDirectorSummary } from "@/lib/data";
-import { countryName } from "@/lib/format";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, supabaseEnabled } from "@/lib/supabase/config";
 import type { DirectorSummary, Film } from "@/lib/types";
 
@@ -42,10 +41,14 @@ function shuffled<T>(items: T[], id: (item: T) => string) {
 /** `count` items starting at this week's place in the pool, wrapping round. */
 /** The same items, reordered (as little as possible) so no two neighbours share a key. */
 function spread<T>(items: T[], key: (item: T) => string): T[] {
-  const ok = (list: T[]) => list.every((x, i) => i === 0 || key(x) !== key(list[i - 1]));
-  if (ok(items)) return items;
-  const perms = (list: T[]): T[][] => list.length <= 1 ? [list] : list.flatMap((x, i) => perms([...list.slice(0, i), ...list.slice(i + 1)]).map((rest) => [x, ...rest]));
-  return perms(items).find(ok) ?? items;
+  const left = [...items];
+  const out: T[] = [];
+  while (left.length) {
+    const prev = out.length ? key(out[out.length - 1]) : null;
+    const i = left.findIndex((x) => key(x) !== prev);
+    out.push(left.splice(i < 0 ? 0 : i, 1)[0]);
+  }
+  return out;
 }
 
 function rotate<T>(pool: T[], week: number, count: number) {
@@ -81,14 +84,7 @@ export type Explore = {
   browse: Browse;
   /** The carousel at the top: Movie of the week first, then five more picks for the week. */
   hero: Film[];
-  /** Award winners: films with at least one win, most awarded first. */
-  awarded: Film[];
-  /** What each filter chip under the carousel shows: one row per decade, genre, country or service. */
-  groups: { decades: ExploreRow[]; genres: ExploreRow[]; countries: ExploreRow[]; services: ExploreRow[] };
 };
-
-/** A row of posters with a heading that opens the Films page filtered the same way. */
-export type ExploreRow = { title: string; href: string; films: Film[] };
 
 /** What "Keep exploring" links to: each card opens the Films page filtered that way. */
 export type BrowseCard = { label: string; href: string; count: number; poster?: string | null; posters?: (string | null)[]; color?: string | null; logo?: string | null };
@@ -129,35 +125,6 @@ function browseLinks(films: Film[]): Browse {
   return { decades, genres, services };
 }
 
-const ROW = 12;
-
-function exploreRows(films: Film[]): Explore["groups"] {
-  const q = (k: string, v: string) => `/films?${k}=${encodeURIComponent(v)}`;
-  const group = (key: (f: Film) => string[]) => {
-    const m = new Map<string, Film[]>();
-    for (const f of films) for (const k of key(f)) m.set(k, [...(m.get(k) ?? []), f]);
-    return m;
-  };
-  const best = (list: Film[]) => [...list].sort(byPopularity).slice(0, ROW);
-  const enough = ([, list]: [string, Film[]]) => list.length >= 6;
-  const bySize = (a: [string, Film[]], b: [string, Film[]]) => b[1].length - a[1].length || a[0].localeCompare(b[0]);
-
-  // Decades: newest first.
-  const decades = [...group((f) => [`${Math.floor(f.year / 10) * 10}s`])].filter(enough)
-    .sort((a, b) => b[0].localeCompare(a[0]))
-    .map(([d, list]) => ({ title: d, href: q("decade", d), films: best(list) }));
-  // Genres and countries: the biggest first.
-  const genres = [...group((f) => f.genres)].filter(enough).sort(bySize).slice(0, 12)
-    .map(([g, list]) => ({ title: g, href: q("genre", g), films: best(list) }));
-  const countries = [...group((f) => (f.countries[0] ? [f.countries[0]] : []))].filter(enough).sort(bySize).slice(0, 12)
-    .map(([c, list]) => ({ title: countryName(c), href: q("country", c), films: best(list) }));
-  // The big streaming services, in the order people look for them.
-  const streams = group((f) => [...new Set((f.watch ?? []).filter((w) => w.kind === "stream" || w.kind === "free").map((w) => serviceName(w.provider)))]);
-  const services = SERVICES.filter((s) => (streams.get(s)?.length ?? 0) >= 3)
-    .map((s) => ({ title: s, href: q("provider", s), films: best(streams.get(s)!) }));
-  return { decades, genres, countries, services };
-}
-
 export async function getExplore(now = Date.now()): Promise<Explore> {
   const week = weekIndex(now);
   const start = weekStart(now);
@@ -170,7 +137,15 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
   const usable = films.filter((f) => !!f.poster_url);
 
   // Most popular: the most awarded films.
-  const popular = [...usable].sort(byPopularity).slice(0, 12);
+  // Known worldwide: the most awarded, no more than two from one country, so the row spans the world.
+  const perPop = new Map<string, number>();
+  const popular = [...usable].sort(byPopularity).filter((f) => {
+    const c = f.countries[0] ?? "";
+    const n = perPop.get(c) ?? 0;
+    if (n >= 2) return false;
+    perPop.set(c, n + 1);
+    return true;
+  }).slice(0, 12);
 
   // Movie of the week: the pinned film, or one of the 300 most popular films that have a synopsis
   // (and a trailer, when enough do), in turn.
@@ -184,8 +159,8 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
     .sort((a, b) => (b.published_at ?? b.created_at ?? "").localeCompare(a.published_at ?? a.created_at ?? ""))
     .slice(0, 12);
 
-  // Director spotlight: four directors a week, all with at least five films on Pheelm. Two are
-  // among the best known (judged by their films' awards) and two are less known, so the row mixes both.
+  // Director spotlight: eight directors a week, all with at least five films on Pheelm. Four are
+  // among the best known (judged by their films' awards) and four are less known, so the row mixes both.
   const fame = (d: { films: Film[] }) => d.films.reduce((n, f) => n + wins(f) * 3 + noms(f), 0);
   const eligible = directors.filter((d) => d.in_directory !== false && d.films.length >= 5);
   const ranked = [...eligible].sort((a, b) => fame(b) - fame(a) || a.id.localeCompare(b.id));
@@ -208,8 +183,8 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
       got++;
     }
   };
-  take(known, 2);
-  take(lesser, 2);
+  take(known, 4);
+  take(lesser, 4);
   const spotlights = spread(picked, (d) => d.country ?? d.id).map(toDirectorSummary);
 
   // Around the world: eight countries a week, one popular film from each. Countries need at least
@@ -228,8 +203,8 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
     return [{ country, film }];
   });
 
-  // Community watchlists: four a week, from those with at least five films.
-  const watchlists = rotate(shuffled(collections.filter((c) => c.films.length >= MIN_FILMS), (c) => c.id), week, 4);
+  // Community watchlists: eight a week, from those with at least five films.
+  const watchlists = rotate(shuffled(collections.filter((c) => c.films.length >= MIN_FILMS), (c) => c.id), week, 8);
 
   // The carousel: Movie of the week, then five more from the same pool (films with a title logo
   // first, as they make the best cards), so the week's picks never repeat each other.
@@ -237,7 +212,5 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
   const rest = withLogo.length >= 30 ? withLogo : pool.filter((f) => f.id !== movieOfTheWeek?.id);
   const hero = [...(movieOfTheWeek ? [movieOfTheWeek] : []), ...rotate(rest, week, 5)];
 
-  const awarded = [...usable].filter((f) => wins(f) > 0).sort(byPopularity).slice(0, ROW);
-
-  return { week: start, movieOfTheWeek, pinned: !!pinned, popular, recent, spotlights, aroundTheWorld, watchlists, browse: browseLinks(films), hero, awarded, groups: exploreRows(usable) };
+  return { week: start, movieOfTheWeek, pinned: !!pinned, popular, recent, spotlights, aroundTheWorld, watchlists, browse: browseLinks(films), hero };
 }

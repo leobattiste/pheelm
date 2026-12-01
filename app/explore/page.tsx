@@ -1,69 +1,85 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import CommunityTile from "@/components/CommunityTile";
 import DirectorCard from "@/components/DirectorCard";
-import ExploreChips from "@/components/ExploreChips";
 import ExploreHero from "@/components/ExploreHero";
 import FilmCard from "@/components/FilmCard";
 import Row from "@/components/Row";
 import { toCard } from "@/lib/data";
-import { getExplore, type ExploreRow } from "@/lib/explore";
-import { countryName } from "@/lib/format";
+import { getExplore } from "@/lib/explore";
 import { publicPageMetadata } from "@/lib/seo";
-import type { Film } from "@/lib/types";
 
 export const revalidate = 3600; // the weekly picks change on Monday; admin saves refresh it right away
 export const metadata: Metadata = publicPageMetadata("/explore");
 
 const SIZES = "(min-width: 900px) 188px, (min-width: 640px) 27vw, 40vw";
 
-function Films({ title, href, films, notes }: { title: string; href?: string; films: Film[]; notes?: Record<string, string> }) {
-  if (!films.length) return null;
-  return (
-    <Row title={title} href={href} chevron className="explore-row">
-      {films.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} note={notes?.[f.id]} />)}
-    </Row>
-  );
-}
-
-const Rows = ({ rows }: { rows: ExploreRow[] }) => <>{rows.map((r) => <Films key={r.href} {...r} />)}</>;
-
+/* eslint-disable @next/next/no-img-element */
 export default async function ExplorePage() {
   const x = await getExplore();
-  const tabs = ["All", "Decades", "Genres", "Countries", "Streaming"];
-  const around = Object.fromEntries(x.aroundTheWorld.map(({ country, film }) => [film.id, countryName(country)]));
 
   return (
     <div className="explore">
       <h1 className="visually-hidden">Explore</h1>
       <ExploreHero films={x.hero} />
 
-      <ExploreChips tabs={tabs}>
-        <>
-          <Films title="New on Pheelm" href="/films?sort=added" films={x.recent} />
-          <Films title="Award winners" href="/films?award=won" films={x.awarded} />
-          {x.spotlights.length > 0 && (
-            <section className="explore-section page" aria-labelledby="spotlight-h">
-              <h2 id="spotlight-h" className="explore-h">Director spotlight</h2>
-              <ul className="collection-list explore-lists">
-                {x.spotlights.map((d) => <DirectorCard key={d.id} director={d} />)}
-              </ul>
-            </section>
-          )}
-          <Films title="Around the world" films={x.aroundTheWorld.map((a) => a.film)} notes={around} />
-          {x.watchlists.length > 0 && (
-            <section className="explore-section page" aria-labelledby="lists-h">
-              <h2 id="lists-h" className="explore-h">Community watchlists</h2>
-              <ul className="collection-list explore-lists">
-                {x.watchlists.map((c) => <CommunityTile key={c.id} c={c} />)}
-              </ul>
-            </section>
-          )}
-        </>
-        <Rows rows={x.groups.decades} />
-        <Rows rows={x.groups.genres} />
-        <Rows rows={x.groups.countries} />
-        <Rows rows={x.groups.services} />
-      </ExploreChips>
+      {x.popular.length > 0 && (
+        <Row title="Popular" href="/films?sort=awards" chevron className="explore-row">
+          {x.popular.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} />)}
+        </Row>
+      )}
+
+      {x.recent.length > 0 && (
+        <Row title="New on Pheelm" href="/films?sort=added" chevron className="explore-row">
+          {x.recent.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} />)}
+        </Row>
+      )}
+
+      {x.spotlights.length > 0 && (
+        <Row title="Director spotlight" href="/directors" chevron className="explore-row">
+          {x.spotlights.map((d) => <DirectorCard key={d.id} director={d} />)}
+        </Row>
+      )}
+
+      {x.watchlists.length > 0 && (
+        <Row title="Watchlists" href="/watchlists" chevron className="explore-row">
+          {x.watchlists.map((c) => <CommunityTile key={c.id} c={c} />)}
+        </Row>
+      )}
+
+      {x.browse.services.length > 0 && (
+        <Row title="Streaming" className="explore-row">
+          {x.browse.services.map((v) => (
+            <li key={v.href} className="xtile">
+              <Link href={v.href} prefetch={false} aria-label={`Films on ${v.label}`}>
+                <span className="xtile-art is-service">
+                  {v.logo ? <img src={v.logo} alt="" loading="lazy" /> : <span className="xtile-initial">{v.label[0]}</span>}
+                </span>
+                <span className="xtile-name">{v.label}</span>
+              </Link>
+            </li>
+          ))}
+        </Row>
+      )}
+
+      {x.browse.decades.length > 0 && (
+        <Row title="Decades" className="explore-row">
+          {[...x.browse.decades].reverse().map((d) => {
+            const y = Number(d.label.slice(0, 4));
+            return (
+              <li key={d.href} className="xtile">
+                <Link href={d.href} prefetch={false} aria-label={`Films from the ${d.label}`}>
+                  <span className={`xtile-art browse-card is-decade era-${y}`}>
+                    <span className={`browse-big${y < 1930 ? " is-long" : ""}`}>{y < 1930 ? d.label : `’${d.label.slice(2)}`}</span>
+                    <span className="browse-era" aria-hidden="true" />
+                  </span>
+                  <span className="xtile-name">{d.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </Row>
+      )}
     </div>
   );
 }
