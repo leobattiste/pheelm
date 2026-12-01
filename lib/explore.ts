@@ -151,8 +151,12 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
   // (and a trailer, when enough do), in turn.
   const pinned = pin ? films.find((f) => f.id === pin) ?? null : null;
   const candidates = [...usable].filter(complete).sort(byPopularity).slice(0, 300);
-  const withTrailer = candidates.filter((f) => !!f.trailer_url);
-  const pool = shuffled(withTrailer.length >= 52 ? withTrailer : candidates, (f) => f.id);
+  // The carousel shows a still with the title logo on it, so its films need both.
+  const still = (f: Film) => f.stills?.[0] ?? f.backdrop_url ?? null;
+  const showcase = candidates.filter((f) => f.logo_url && still(f));
+  const base = showcase.length >= 30 ? showcase : candidates;
+  const withTrailer = base.filter((f) => !!f.trailer_url);
+  const pool = shuffled(withTrailer.length >= 52 ? withTrailer : base, (f) => f.id);
   const movieOfTheWeek = pinned ?? rotate(pool, week, 1)[0] ?? null;
 
   const recentAll = [...usable]
@@ -206,11 +210,20 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
   // Community watchlists: eight a week, from those with at least five films.
   const watchlists = rotate(shuffled(collections.filter((c) => c.films.length >= MIN_FILMS), (c) => c.id), week, 8);
 
-  // The carousel: Movie of the week, then five more from the same pool (films with a title logo
-  // first, as they make the best cards), so the week's picks never repeat each other.
-  const withLogo = pool.filter((f) => f.logo_url && f.id !== movieOfTheWeek?.id);
-  const rest = withLogo.length >= 30 ? withLogo : pool.filter((f) => f.id !== movieOfTheWeek?.id);
-  const hero = [...(movieOfTheWeek ? [movieOfTheWeek] : []), ...rotate(rest, week, 5)];
+  // The carousel: Movie of the week, then five more from the same pool, each from a different
+  // country when there are enough (then any, to make up six).
+  const hero = movieOfTheWeek ? [movieOfTheWeek] : [];
+  const rest = pool.filter((f) => f.id !== movieOfTheWeek?.id);
+  const from = rest.length ? ((week * 5) % rest.length + rest.length) % rest.length : 0;
+  const order = [...rest.slice(from), ...rest.slice(0, from)];
+  const countriesUsed = new Set(hero.map((f) => f.countries[0]));
+  for (const f of order) {
+    if (hero.length >= 6) break;
+    if (countriesUsed.has(f.countries[0])) continue;
+    countriesUsed.add(f.countries[0]);
+    hero.push(f);
+  }
+  for (const f of order) { if (hero.length >= 6) break; if (!hero.includes(f)) hero.push(f); }
 
   // A film shows in one place only: the carousel first, then Popular, then New on Pheelm.
   const seen = new Set(hero.map((f) => f.id));

@@ -3708,8 +3708,9 @@ html:root:root:root:root:root:root .xhero-title { color: #fff; font-size: var(--
 .xhero-service { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35); }
 .xhero-actions { display: flex; align-items: center; gap: var(--space-8); width: 100%; pointer-events: auto; }
 .xhero-actions > .pill-button { flex: 1; justify-content: center; }
-html:root:root:root:root:root:root .xhero-actions :is(.pill-button, .more-button) { height: 52px; min-height: 52px; color: #fff; border: 1px solid rgb(255 255 255 / 0.14); background: rgb(255 255 255 / 0.14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-html:root:root:root:root:root:root .xhero-actions .more-button { width: 52px; padding: 0; background: rgb(255 255 255 / 0.14) !important; border-color: rgb(255 255 255 / 0.14) !important; }
+html:root:root:root:root:root:root .xhero-actions :is(.pill-button, .xhero-play) { height: 52px; min-height: 52px; color: #fff; border: 1px solid rgb(255 255 255 / 0.14); background: rgb(255 255 255 / 0.14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html:root:root:root:root:root:root .xhero-actions .xhero-play { display: inline-grid; place-items: center; flex: none; width: 52px; padding: 0; border-radius: 50%; }
+.xhero-play svg { width: 22px; height: 22px; }
 html:root:root:root:root:root:root .xhero-actions .pill-button[aria-pressed="true"] { background: #fff; color: #000; }
 
 /* Row headings that open the full list. */
@@ -3723,6 +3724,19 @@ html:root:root:root:root:root:root .xhero-actions .pill-button[aria-pressed="tru
 .xtile a:hover .xtile-art { transform: translateY(-2px); }
 .xtile a:active .xtile-art { transform: scale(0.97); }
 html:root:root:root .xtile-art.browse-card { aspect-ratio: 2 / 3; padding: 0; justify-content: center; align-items: center; }
-.xtile-art.is-service { background: radial-gradient(120% 80% at 50% 30%, #2a2a2a, #0d0d0d); }
-.xtile-art.is-service img { width: 58%; aspect-ratio: 1; border-radius: 22%; object-fit: cover; box-shadow: 0 10px 30px rgb(0 0 0 / 0.45); }
+/* A service card is its logo: the square icon fills the width and the card around it takes the
+   icon's own colour, so it reads as one branded tile. */
+.xtile-art.is-service { background: var(--brand, #111); }
+.xtile-art.is-service img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+/* A genre card: its best-known film's colour, the name large at the top, two posters fanned below. */
+.xtile-art.is-genre { place-items: start; align-content: space-between; padding: var(--space-16); color: #fff;
+  background: radial-gradient(140% 90% at 100% 0%, color-mix(in srgb, var(--tint, #555) 80%, #fff 12%), color-mix(in srgb, var(--tint, #555) 55%, #000) 70%); }
+.xtile-art.is-genre::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.25), transparent 45%); pointer-events: none; }
+.xtile-genre { position: relative; z-index: 1; font-size: var(--t-lg); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+.xtile-fan { position: absolute; inset: auto 0 -6% 0; height: 58%; }
+.xtile-fan img { position: absolute; bottom: 0; width: 54%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; box-shadow: 0 12px 28px rgb(0 0 0 / 0.5); transition: transform 0.3s var(--ease); }
+.xtile-fan img:nth-child(1) { left: 6%; transform: rotate(-9deg); }
+.xtile-fan img:nth-child(2) { right: 6%; transform: rotate(8deg) translateY(-6%); }
+.xtile a:hover .xtile-fan img:nth-child(1) { transform: rotate(-13deg) translateY(-4%); }
+.xtile a:hover .xtile-fan img:nth-child(2) { transform: rotate(12deg) translateY(-10%); }
 .xtile-initial { font-size: var(--t-3xl); font-weight: 700; color: #fff; }

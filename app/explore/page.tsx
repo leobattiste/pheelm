@@ -7,7 +7,14 @@ import FilmCard from "@/components/FilmCard";
 import Row from "@/components/Row";
 import { toCard } from "@/lib/data";
 import { getExplore } from "@/lib/explore";
+import { tintStyle } from "@/lib/format";
 import { publicPageMetadata } from "@/lib/seo";
+
+// Each streaming card takes its service's colour, matching the logo's own background.
+const BRAND: Record<string, string> = {
+  Netflix: "#000000", Max: "#002be7", Hulu: "#1ce783", "Prime Video": "#00a8e1", "Disney+": "#0e1d54", "Apple TV": "#000000",
+  "Paramount+": "#0064ff", Peacock: "#000000", "Criterion Channel": "#000000", MUBI: "#000000", Tubi: "#7408ff",
+};
 
 export const revalidate = 3600; // the weekly picks change on Monday; admin saves refresh it right away
 export const metadata: Metadata = publicPageMetadata("/explore");
@@ -47,12 +54,29 @@ export default async function ExplorePage() {
         </Row>
       )}
 
+      {x.browse.genres.length > 0 && (
+        <Row title="Genres" className="explore-row">
+          {x.browse.genres.map((g) => (
+            <li key={g.href} className="xtile">
+              <Link href={g.href} prefetch={false} aria-label={`${g.label} films`}>
+                <span className="xtile-art is-genre" style={tintStyle(g.color)}>
+                  <span className="xtile-genre">{g.label}</span>
+                  <span className="xtile-fan" aria-hidden="true">
+                    {(g.posters ?? []).map((p, i) => p && <img key={i} src={p} alt="" loading="lazy" />)}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </Row>
+      )}
+
       {x.browse.services.length > 0 && (
         <Row title="Streaming" className="explore-row">
           {x.browse.services.map((v) => (
             <li key={v.href} className="xtile">
               <Link href={v.href} prefetch={false} aria-label={`Films on ${v.label}`}>
-                <span className="xtile-art is-service">
+                <span className="xtile-art is-service" style={{ "--brand": BRAND[v.label] ?? "#111" } as React.CSSProperties}>
                   {v.logo ? <img src={v.logo} alt="" loading="lazy" /> : <span className="xtile-initial">{v.label[0]}</span>}
                 </span>
               </Link>
@@ -69,7 +93,7 @@ export default async function ExplorePage() {
               <li key={d.href} className="xtile">
                 <Link href={d.href} prefetch={false} aria-label={`Films from the ${d.label}`}>
                   <span className={`xtile-art browse-card is-decade era-${y}`}>
-                    <span className={`browse-big${y < 1930 ? " is-long" : ""}`}>{y < 1930 ? d.label : `’${d.label.slice(2)}`}</span>
+                    <span className="browse-big is-long">{d.label}</span>
                     <span className="browse-era" aria-hidden="true" />
                   </span>
                 </Link>
