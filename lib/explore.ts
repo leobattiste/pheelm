@@ -108,19 +108,29 @@ function browseLinks(films: Film[]): Browse {
     .map(([d, list]) => ({ label: d, href: q("decade", d), count: list.length, poster: top(list)[0]?.poster_url ?? null }));
 
   // Genres, most films first, tinted by their best-known film with two posters fanned on top.
+  // No poster shows on two genre cards: each takes the best-known films not used by a card before it.
+  const usedPosters = new Set<string>();
   const genres = [...group((f) => f.genres)]
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
     .slice(0, 14)
     .map(([g, list]) => {
-      const best = top(list);
-      return { label: g, href: q("genre", g), count: list.length, posters: best.slice(0, 2).map((f) => f.poster_url), color: best.find((f) => f.color)?.color ?? null };
+      const best = top(list).filter((f) => !usedPosters.has(f.id)).slice(0, 2);
+      best.forEach((f) => usedPosters.add(f.id));
+      return { label: g, href: q("genre", g), count: list.length, posters: best.map((f) => f.poster_url), color: best.find((f) => f.color)?.color ?? null };
     });
 
   // The big streaming services only, with TMDB's logo for each.
   const streams = group((f) => [...new Set((f.watch ?? []).filter((w) => w.kind === "stream" || w.kind === "free").map((w) => serviceName(w.provider)))]);
-  const logos = new Map<string, string>();
-  for (const f of films) for (const w of f.watch ?? []) if (w.logo && !logos.has(serviceName(w.provider))) logos.set(serviceName(w.provider), w.logo.replace("/w92/", "/w300/"));
-  const services = SERVICES.filter((s) => streams.has(s)).map((s) => ({ label: s, href: q("provider", s), count: streams.get(s)!.length, logo: logos.get(s) ?? null }));
+  // Each service's own logo: from its main listing, not a channel inside another app (TMDB's
+  // "HBO Max Amazon Channel" logo is HBO Max *on* Prime Video), an ad tier or a store.
+  const logos = new Map<string, { logo: string; rank: number }>();
+  const rank = (p: string) => (/channel|with ads|free|store|premium|essential|standard/i.test(p) ? 1 : 0);
+  for (const f of films) for (const w of f.watch ?? []) {
+    if (!w.logo) continue;
+    const name = serviceName(w.provider), r = rank(w.provider), had = logos.get(name);
+    if (!had || r < had.rank) logos.set(name, { logo: w.logo.replace("/w92/", "/w300/"), rank: r });
+  }
+  const services = SERVICES.filter((s) => streams.has(s)).map((s) => ({ label: s, href: q("provider", s), count: streams.get(s)!.length, logo: logos.get(s)?.logo ?? null }));
 
   return { decades, genres, services };
 }

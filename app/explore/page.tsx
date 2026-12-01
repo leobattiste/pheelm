@@ -49,7 +49,7 @@ export default async function ExplorePage() {
       )}
 
       {x.watchlists.length > 0 && (
-        <Row title="Watchlists" href="/watchlists" chevron className="explore-row">
+        <Row title="From the community" href="/watchlists" chevron className="explore-row">
           {x.watchlists.map((c) => <CommunityTile key={c.id} c={c} />)}
         </Row>
       )}
@@ -77,7 +77,12 @@ export default async function ExplorePage() {
             <li key={v.href} className="xtile">
               <Link href={v.href} prefetch={false} aria-label={`Films on ${v.label}`}>
                 <span className="xtile-art is-service" style={{ "--brand": BRAND[v.label] ?? "#111" } as React.CSSProperties}>
-                  {v.logo ? <img src={v.logo} alt="" loading="lazy" /> : <span className="xtile-initial">{v.label[0]}</span>}
+                  {v.logo ? (
+                    <>
+                      <img className="xtile-blur" src={v.logo} alt="" aria-hidden="true" loading="lazy" />
+                      <img className="xtile-logo" src={v.logo} alt="" loading="lazy" />
+                    </>
+                  ) : <span className="xtile-initial">{v.label[0]}</span>}
                 </span>
               </Link>
             </li>
