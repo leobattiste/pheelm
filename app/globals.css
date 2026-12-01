@@ -3439,9 +3439,9 @@ html:root:root:root:root:root:root .composer textarea { background: transparent 
 /* Explore (/explore): this week's picks, one section after another, spaced rather than boxed. */
 .explore { padding-bottom: var(--space-64); }
 .explore > .page-head.page { padding-left: var(--gutter); padding-right: var(--gutter); }
-.explore-section { padding-top: clamp(80px, 11vw, 144px); }
-.explore > .row.explore-row { padding-top: clamp(80px, 11vw, 144px); }
-.explore .explore-h, .explore > .row .row-head { margin-bottom: var(--space-24); }
+.explore-section { padding-top: clamp(48px, 7vw, 96px); }
+.explore .row.explore-row { padding-top: clamp(48px, 7vw, 96px); }
+.explore .explore-h, .explore .row .row-head { margin-bottom: var(--space-16); }
 .explore .browse + .browse { margin-top: var(--space-48); }
 .explore > .page-head + .explore-section { padding-top: var(--space-8); }
 .explore-h { font-size: var(--t-xl); margin-bottom: var(--space-16); }
@@ -3688,3 +3688,35 @@ html:root:root:root:root:root:root .motw-grid .film-card-title { overflow: visib
   .statement.is-cta .cta-card .actions { justify-content: flex-start; }
   .statement.is-cta .cta-card p { margin-inline: 0; }
 }
+
+/* Explore: the carousel at the top. Tall poster cards snap into the middle, the next ones peeking
+   at the edges; each fades into its poster's colour at the bottom, where the info sits in white. */
+.xhero { --card-w: min(80vw, 420px); padding-top: var(--space-16); }
+.xhero-track { display: flex; gap: var(--space-12); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc((100% - var(--card-w)) / 2) var(--space-8); }
+.xhero-track::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) { .xhero-track { padding-inline: var(--gutter); } .xhero-card { scroll-snap-align: start; } }
+.xhero-card { position: relative; flex: 0 0 var(--card-w); aspect-ratio: 2 / 3; overflow: hidden; border-radius: 28px; scroll-snap-align: center; color: #fff; background: var(--tint, #1a1a1a); isolation: isolate; }
+.xhero-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.xhero-card::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 38%, color-mix(in srgb, var(--tint, #000) 35%, rgb(0 0 0 / 0.55)) 62%, color-mix(in srgb, var(--tint, #000) 40%, #000) 92%); }
+.xhero-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.xhero-info { position: absolute; inset: auto 0 0; z-index: 2; display: grid; justify-items: center; gap: var(--space-12); padding: var(--space-24) var(--space-16) var(--space-16); text-align: center; pointer-events: none; }
+.xhero-kicker { color: rgb(255 255 255 / 0.75); font-size: var(--t-sm); }
+.xhero-logo { display: block; max-width: 78%; max-height: 112px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.35)); }
+html:root:root:root:root:root:root .xhero-title { color: #fff; font-size: var(--t-3xl); font-weight: 700; line-height: var(--lh-tight); letter-spacing: -0.025em; text-wrap: balance; }
+.xhero-meta { display: inline-flex; align-items: center; gap: var(--space-8); color: #fff; font-size: var(--t-md); }
+.xhero-service { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35); }
+.xhero-actions { display: flex; align-items: center; gap: var(--space-8); width: 100%; pointer-events: auto; }
+.xhero-actions > .pill-button { flex: 1; justify-content: center; }
+html:root:root:root:root:root:root .xhero-actions :is(.pill-button, .more-button) { height: 52px; min-height: 52px; color: #fff; border: 1px solid rgb(255 255 255 / 0.14); background: rgb(255 255 255 / 0.14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html:root:root:root:root:root:root .xhero-actions .more-button { width: 52px; padding: 0; background: rgb(255 255 255 / 0.14) !important; border-color: rgb(255 255 255 / 0.14) !important; }
+html:root:root:root:root:root:root .xhero-actions .pill-button[aria-pressed="true"] { background: #fff; color: #000; }
+
+/* Chips under the carousel, and row headings that open the full list. */
+.xchips { display: flex; gap: var(--control-gap); overflow-x: auto; scrollbar-width: none; padding-top: var(--space-32); padding-bottom: var(--space-4); }
+.xchips::-webkit-scrollbar { display: none; }
+.xchips .chip { flex: none; }
+.xpanel[hidden] { display: none; }
+.row-chevron { display: inline-flex; align-items: center; gap: var(--space-4); color: inherit; }
+.row-chevron svg { width: 0.9em; height: 0.9em; transition: transform 0.2s var(--ease); }
+.row-chevron:hover svg { transform: translateX(3px); }

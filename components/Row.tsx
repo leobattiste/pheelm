@@ -9,7 +9,7 @@ import Icon from "@/components/Icon";
  * Interactive rows move each poster's image slightly against the scroll (parallax), tilt the
  * poster under the pointer toward it with a soft glare, and can be dragged sideways with a mouse.
  */
-export default function Row({ title, href, linkLabel, intro, bare, interactive, fit, className = "", children }: {
+export default function Row({ title, href, linkLabel, intro, bare, interactive, fit, chevron, className = "", children }: {
   title: string;
   href?: string;
   linkLabel?: string;
@@ -19,6 +19,8 @@ export default function Row({ title, href, linkLabel, intro, bare, interactive, 
   interactive?: boolean;
   /** Size the posters to the row's height (the row fills the space it's given). */
   fit?: boolean;
+  /** The heading itself is the link, with a › after it (and no separate link on the right). */
+  chevron?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -159,12 +161,12 @@ export default function Row({ title, href, linkLabel, intro, bare, interactive, 
       <div className="row-head">
         {!bare && (
           <div className="row-title">
-            <h2>{title}</h2>
+            <h2>{chevron && href ? <Link href={href} prefetch={false} className="row-chevron">{title}<Icon name="arrowRight" /></Link> : title}</h2>
             {intro && <p>{intro}</p>}
           </div>
         )}
         <div className="row-tools">
-          {href && !bare && <Link href={href}>{linkLabel ?? "See all"}</Link>}
+          {href && !bare && !chevron && <Link href={href}>{linkLabel ?? "See all"}</Link>}
           <button type="button" className="row-arrow" onClick={() => page(-1)} aria-label={`Scroll ${title} back`}>
             <Icon name="arrowLeft" />
           </button>
