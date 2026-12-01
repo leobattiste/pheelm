@@ -1,17 +1,11 @@
 import { filmPath } from "@/lib/film-links";
 import { srcSet, tintStyle, trailerEmbed } from "@/lib/format";
 import type { Film } from "@/lib/types";
-import { serviceName } from "@/lib/watch";
+import { streamingService } from "@/lib/watch";
 import Icon from "./Icon";
 import TrailerButton from "./TrailerButton";
 import FilmLink from "./Transitions";
 import WatchlistButton from "./WatchlistButton";
-
-/** Where to stream it: the first streaming or free service with a logo. */
-function service(film: Film) {
-  const w = (film.watch ?? []).find((o) => (o.kind === "stream" || o.kind === "free") && o.logo);
-  return w ? { name: serviceName(w.provider), logo: w.logo! } : null;
-}
 
 /**
  * The carousel at the top of Explore: tall poster cards that swipe sideways, the next ones peeking
@@ -25,7 +19,7 @@ export default function ExploreHero({ films }: { films: Film[] }) {
     <section className="xhero" aria-label="This week’s picks">
       <ul className="xhero-track">
         {films.map((f, i) => {
-          const s = service(f);
+          const s = streamingService(f.watch);
           const names = f.directors.map((d) => d.name);
           const href = filmPath(f.slug, names);
           const embed = trailerEmbed(f.trailer_url);
