@@ -3724,10 +3724,11 @@ html:root:root:root:root:root:root .xhero-actions .pill-button[aria-pressed="tru
 .xtile a:hover .xtile-art { transform: translateY(-2px); }
 .xtile a:active .xtile-art { transform: scale(0.97); }
 html:root:root:root .xtile-art.browse-card { aspect-ratio: 2 / 3; padding: 0; justify-content: center; align-items: center; }
-/* A service card is its logo: the square icon fills the width and the card around it takes the
-   icon's own colour, so it reads as one branded tile. */
+/* A service card: its logo in the middle, on a blur of the same logo. */
 .xtile-art.is-service { background: var(--brand, #111); }
-.xtile-art.is-service img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+/* Behind the logo, the same logo blown up and blurred fills the card, so nothing looks cut off. */
+.xtile-blur { position: absolute; inset: -20%; width: 140%; height: 140%; object-fit: cover; filter: blur(28px) saturate(1.3); transform: scale(1.2); }
+.xtile-logo { position: relative; width: 72%; aspect-ratio: 1; object-fit: cover; border-radius: 22%; box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); }
 /* A genre card: its best-known film's colour, the name large at the top, two posters fanned below. */
 .xtile-art.is-genre { place-items: start; align-content: space-between; padding: var(--space-16); color: #fff;
   background: radial-gradient(140% 90% at 100% 0%, color-mix(in srgb, var(--tint, #555) 80%, #fff 12%), color-mix(in srgb, var(--tint, #555) 55%, #000) 70%); }
