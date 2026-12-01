@@ -30,12 +30,6 @@ export default async function ExplorePage() {
       <h1 className="visually-hidden">Explore</h1>
       <ExploreHero films={x.hero} />
 
-      {x.popular.length > 0 && (
-        <Row title="Popular" href="/films?sort=awards" chevron className="explore-row">
-          {x.popular.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} posterOnly />)}
-        </Row>
-      )}
-
       {x.recent.length > 0 && (
         <Row title="Recently added" href="/films?sort=added" chevron className="explore-row">
           {x.recent.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} posterOnly />)}
@@ -45,6 +39,12 @@ export default async function ExplorePage() {
       {x.winners.length > 0 && (
         <Row title="Award winners" href="/films?award=won&sort=awards" chevron className="explore-row">
           {x.winners.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} posterOnly />)}
+        </Row>
+      )}
+
+      {x.popular.length > 0 && (
+        <Row title="Popular" href="/films?sort=awards" chevron className="explore-row">
+          {x.popular.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} posterOnly />)}
         </Row>
       )}
 

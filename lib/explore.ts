@@ -236,14 +236,14 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
   }
   for (const f of order) { if (hero.length >= 6) break; if (!hero.includes(f)) hero.push(f); }
 
-  // A film shows in one place only: the carousel first, then Popular, then Recently added, then Award winners.
+  // A film shows in one place only: the carousel first, then Recently added, Award winners, then Popular.
   const seen = new Set(hero.map((f) => f.id));
   const once = (list: Film[]) => list.filter((f) => !seen.has(f.id) && (seen.add(f.id), true)).slice(0, 12);
-  const popular = once(popularAll);
   const recent = once(recentAll);
   // Award winners: films that won something, a different handful each week, from different countries.
   const winnersAll = spread(rotate(shuffled(usable.filter((f) => wins(f) > 0), (f) => f.id), week, 60), (f) => f.countries[0] ?? "");
   const winners = once(winnersAll);
+  const popular = once(popularAll);
 
   return { week: start, movieOfTheWeek, pinned: !!pinned, popular, recent, winners, spotlights, aroundTheWorld, watchlists, browse: browseLinks(films), hero };
 }
