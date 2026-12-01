@@ -3830,3 +3830,17 @@ html:root:root:root:root:root:root .film-bar :is(.round-button, .pill-button):no
 html:root:root:root:root:root:root:root:root:root:root:root:root .option-dots > button:not([aria-checked="true"]) { border: 0 !important; background: color-mix(in srgb, var(--ink) 14%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 html:root:root:root:root:root:root:root:root:root:root:root:root :is(.menu-sheet, .modal, .more-panel, .search-dialog, .tab-bar) .option-dots > button:not([aria-checked="true"]) { background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html:root:root:root:root:root:root:root:root:root:root:root:root .option-dots > button[aria-checked="true"] { border: 0 !important; }
+
+/* ---- Secondary controls: one fill, one outline, one blur ----
+   The same 14% ink fill, a 1px outline at 14%, and a 16px blur on every secondary control that sits on the page or an image
+   (hero, film bar, back-to-top, poster buttons, chips, option toggles). On a blurred layer they have no fill or outline of their own. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .back-to-top, .quick-save, .option-dots > button):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="page"], .button.primary, .xhero-play)),
+html:root:root:root:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > :is(.pill-button, .round-button):not([aria-pressed="true"]):not(.xhero-play),
+html:root:root:root:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .more-menu > .round-button {
+  background: color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  -webkit-backdrop-filter: blur(16px) !important; backdrop-filter: blur(16px) !important; box-shadow: none !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.menu-sheet, .modal, .more-panel, .search-dialog, .tab-bar, .toast, .catalog-suggestions) :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .option-dots > button):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="page"], .button.primary)) {
+  background: transparent !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
