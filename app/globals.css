@@ -3742,3 +3742,34 @@ html:root:root:root .xtile-art.browse-card { aspect-ratio: 2 / 3; padding: 0; ju
 .xtile a:hover .xtile-fan img:nth-child(1) { transform: rotate(-13deg) translateY(-4%); }
 .xtile a:hover .xtile-fan img:nth-child(2) { transform: rotate(12deg) translateY(-10%); }
 .xtile-initial { font-size: var(--t-3xl); font-weight: 700; color: #fff; }
+
+/* Film page hero: the same card as Explore's carousel. A still with the title logo on it when the
+   film has a logo, its poster when not; the buttons sit on the bottom fade. */
+.fhero { position: relative; isolation: isolate; width: min(42vw, calc((100svh - var(--header) - 96px) * 2 / 3)); aspect-ratio: 2 / 3; color: #fff; border-radius: 28px; background: var(--tint, #1a1a1a); }
+@media (max-width: 799px) { .fhero { width: 100%; } }
+/* The clipping sits on this layer, so the ⋯ menu can open past the card's edge. */
+.fhero-media { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; background: var(--tint, #1a1a1a); }
+.fhero-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film-art .fhero .poster { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+.fhero-media::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 66%, color-mix(in srgb, var(--tint, #000) 30%, rgb(0 0 0 / 0.5)) 88%, color-mix(in srgb, var(--tint, #000) 35%, #000) 100%); }
+.fhero.has-logo .fhero-media::after { background: linear-gradient(to bottom, transparent 38%, color-mix(in srgb, var(--tint, #000) 35%, rgb(0 0 0 / 0.55)) 62%, color-mix(in srgb, var(--tint, #000) 40%, #000) 92%); }
+.fhero .xhero-info { z-index: 2; }
+html:root:root:root:root:root:root .fhero .film-actions { display: flex; flex-wrap: nowrap; gap: var(--space-8); width: 100%; margin: 0; min-height: 0; }
+/* The buttons are glass on the image, like the carousel's. */
+html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > :is(.pill-button, .round-button),
+html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .more-menu > .round-button {
+  height: 52px; min-height: 52px; color: #fff; box-shadow: none;
+  border: 1px solid rgb(255 255 255 / 0.14) !important; background: rgb(255 255 255 / 0.14) !important;
+  -webkit-backdrop-filter: blur(16px) !important; backdrop-filter: blur(16px) !important;
+}
+html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .pill-button { flex: 1; width: auto; justify-content: center; padding: 0 var(--space-16); font-size: var(--t-md); }
+html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .round-button,
+html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .more-menu > .round-button { width: 52px; padding: 0; border-radius: 50%; }
+html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .pill-button[aria-pressed="true"] { background: #fff !important; color: #000; }
+html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .more-menu { flex: none; }
+/* The sheet opens above the button, so it isn't cut off at the bottom of the card. */
+.fhero .film-actions .more-panel { top: auto; bottom: calc(100% + 8px); right: 0; left: auto; transform: translateY(4px); color: var(--text); }
+.fhero .film-actions .more-panel[data-open] { transform: none; }
+/* The hero holds the actions now, so the first section starts the column. */
+.film-body > #film-title + .film-section { margin-top: 0; padding-top: 0; border-top: 0; }

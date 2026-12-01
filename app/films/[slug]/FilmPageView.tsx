@@ -20,7 +20,8 @@ import FilmComments from "@/components/FilmComments";
 import { getWatchlistTiles } from "@/lib/community";
 import { filmPageCatalog, toCard } from "@/lib/data";
 import { personInfo, roleLabel } from "@/lib/roles";
-import { countryName, listJoin, moneyLabel, runtimeLabel, trailerEmbed } from "@/lib/format";
+import { countryName, listJoin, moneyLabel, runtimeLabel, tintStyle, trailerEmbed } from "@/lib/format";
+import { streamingService } from "@/lib/watch";
 import { SITE_URL } from "@/lib/supabase/config";
 import type { Award, Credit, Role } from "@/lib/types";
 import Row from "@/components/Row";
@@ -90,6 +91,9 @@ export async function FilmPageView({ params }: Params) {
   const noms = film.awards.filter((a) => a.result === "nominated").sort((a, b) => prestige(a.award) - prestige(b.award) || a.year - b.year);
   const embed = trailerEmbed(film.trailer_url);
   const directorNames = film.directors.map((d) => d.name);
+  // The hero is a still with the title logo on it when the film has a logo; otherwise its poster.
+  const still = film.logo_url ? film.stills?.[0] ?? film.backdrop_url ?? null : null;
+  const service = streamingService(film.watch);
 
   const runtime = runtimeLabel(film.runtime);
 
@@ -160,40 +164,54 @@ export async function FilmPageView({ params }: Params) {
         <Breadcrumbs parent="Films" href="/films" current={film.title} currentHref={filmPath(film.slug, film.directors)} />
 
         <div className="film-art">
-          <Poster title={film.title} year={film.year} directors={directorNames} src={film.poster_url} sizes="(min-width: 800px) 46vw, 100vw" priority hero />
+          <div className={`fhero${still ? " has-logo" : ""}`} style={tintStyle(film.color)}>
+            <div className="fhero-media">
+              {still ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="fhero-still" src={still} alt="" fetchPriority="high" decoding="async" />
+              ) : (
+                <Poster title={film.title} year={film.year} directors={directorNames} src={film.poster_url} sizes="(min-width: 800px) 46vw, 100vw" priority hero />
+              )}
+            </div>
+            <div className="xhero-info">
+              {still && film.logo_url && (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="xhero-logo" src={film.logo_url} alt={film.title} />
+                  <p className="xhero-meta">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {service && <img className="xhero-service" src={service.logo} alt={service.name} title={service.name} />}
+                    <span>{[film.year, film.genres[0]].filter(Boolean).join(" · ")}</span>
+                  </p>
+                </>
+              )}
+              <div className="film-actions xhero-actions">
+                {embed ? (
+                  <TrailerButton embed={embed} title={film.title} className="round-button xhero-play" label="Play trailer" action="trailer" iconOnly />
+                ) : (
+                  // No trailer on file yet: search YouTube for it instead, with the same button.
+                  <a
+                    className="round-button xhero-play"
+                    data-action="trailer"
+                    aria-label="Find trailer on YouTube"
+                    title="Find trailer on YouTube"
+                    href={`https://www.youtube.com/results?search_query=${encodeURIComponent([film.title, film.year, ...directorNames, "trailer"].join(" "))}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Icon name="play" className="solid" />
+                  </a>
+                )}
+                <WatchlistButton filmId={film.id} filmTitle={film.title} />
+                <FilmMenu filmId={film.id} slug={film.slug} title={film.title} />
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="film-body">
-          {/* 1. Overview: what it is, and the three things you can do. */}
-          <section className="film-overview" aria-labelledby="film-title">
-            {/* The title shows in the breadcrumb above the poster; the heading stays for screen readers and search. */}
-            <h1 className="visually-hidden" id="film-title">{film.title}</h1>
-
-
-            <div className="film-actions">
-              {embed ? (
-                <TrailerButton embed={embed} title={film.title} className="pill-button primary" label="Trailer" action="trailer" />
-              ) : (
-                // No trailer on file yet: search YouTube for it instead. Same button either way —
-                // what differs is where it takes you, which the label on hover says.
-                <a
-                  className="pill-button primary"
-                  data-action="trailer"
-                  aria-label="Find trailer on YouTube"
-                  title="Find trailer on YouTube"
-                  href={`https://www.youtube.com/results?search_query=${encodeURIComponent([film.title, film.year, ...directorNames, "trailer"].join(" "))}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Icon name="play" className="solid" />
-                  Trailer
-                </a>
-              )}
-              <WatchlistButton filmId={film.id} filmTitle={film.title} />
-              <FilmMenu filmId={film.id} slug={film.slug} title={film.title} />
-            </div>
-
-          </section>
+          {/* The title shows in the breadcrumb above the hero; the heading stays for screen readers and search. */}
+          <h1 className="visually-hidden" id="film-title">{film.title}</h1>
 
           {/* The story, headed like the sections below it. */}
           {(film.note || film.synopsis) && (

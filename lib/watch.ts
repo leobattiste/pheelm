@@ -71,3 +71,9 @@ export function watchLink(provider: string, title: string): string | null {
   const service = SERVICES.find(([re]) => re.test(name));
   return service ? service[1](encodeURIComponent(title)) : null;
 }
+
+/** The streaming (or free) service to show a film with: its icon and name, from the first with a logo. */
+export function streamingService(watch: { kind: string; provider: string; logo?: string | null }[] | null | undefined) {
+  const w = (watch ?? []).find((o) => (o.kind === "stream" || o.kind === "free") && o.logo);
+  return w ? { name: serviceName(w.provider), logo: w.logo as string } : null;
+}

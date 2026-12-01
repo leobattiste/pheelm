@@ -50,7 +50,7 @@ export const PAGE_TOURS: Tour[] = [
     steps: () => [
       { targets: [`.film-actions [data-action="trailer"]`], title: "Trailer", text: "Watch the trailer right here." },
       { targets: [`.film-actions [data-action="watchlist"]`], title: "Watchlist", text: "Save this film to a watchlist, or start a new one." },
-      { targets: [".film-actions .round-button"], title: "More", text: "Mark it as watched, share it, and give feedback." },
+      { targets: [".film-actions .more-button"], title: "More", text: "Mark it as watched, share it, and give feedback." },
       { targets: ["#comments h2"], title: "Discussions", text: "Tell others what you thought and join the conversation.", scroll: true, place: "bottom" },
     ],
   },
