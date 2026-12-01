@@ -3780,3 +3780,33 @@ html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .m
 
 /* Film hero: the trailer button is solid white. */
 html:root:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .xhero-play { background: #fff !important; border-color: #fff !important; color: #000; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ---- Glass everywhere, no borders ----
+   The film hero's look for the rest of the site: buttons are a soft see-through fill with a light blur, the menu bar, ⋯ menus,
+   sheets and modals are frosted glass, and nothing has a thin outline. Primary buttons are solid white (ink) with black text and
+   icons; selected and pressed controls are the same. Focus rings stay for keyboard users. */
+html:root:root:root:root:root :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .segmented, .theme-toggle, .grid-toggle, .composer, select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"])):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-checked="true"], .button.primary, .xhero-play)) {
+  background-color: color-mix(in srgb, var(--ink) 14%, transparent); background-image: none;
+  border: 0 !important; box-shadow: none; color: var(--ink);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+html:root:root:root:root:root :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform):not(:where([aria-pressed="true"], [aria-selected="true"], .xhero-play)):hover { background-color: color-mix(in srgb, var(--ink) 22%, transparent); }
+html:root:root:root:root:root :is(.icon-button, .more-button, .tab-bar .tab, .segmented button, .theme-toggle button) { border: 0 !important; }
+/* Inside a frosted layer the controls are a little fill only: the layer already blurs what's behind it. */
+html:root:root:root:root:root :is(.tab-bar, .film-bar, .more-panel, .menu-sheet, .modal, .search-dialog, .toast) :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .segmented, select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"])):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], .button.primary)) {
+  background-color: color-mix(in srgb, var(--ink) 10%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; border: 0 !important;
+}
+/* The floating layers: menu bar, film bar, ⋯ menus, sheets, modals, toasts. */
+html:root:root:root:root:root :is(.tab-bar, .film-bar, .back-to-top, .more-panel, .menu-sheet, .modal, .search-dialog, .toast, .catalog-suggestions) {
+  background-color: color-mix(in srgb, var(--surface) 60%, transparent); background-image: none;
+  border: 0 !important; box-shadow: none;
+  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+}
+html:root:root:root:root:root :is(.more-panel, .menu-sheet, .modal, .search-dialog, .catalog-suggestions) { background-color: color-mix(in srgb, var(--surface) 70%, transparent); }
+html:root:root:root:root:root :is(.modal-head, .modal-foot, .menu-more, .menu-site, .search-field, .search-foot) { border-color: transparent !important; }
+/* Primary and selected: solid white (ink), black text and icons. */
+html:root:root:root:root:root :is(.button:not(.ghost):not(.quiet):not(.danger), .button.primary, .pill-button[aria-pressed="true"], .chip[aria-pressed="true"], .chip[aria-selected="true"]):not(.xhero-play) {
+  background-color: var(--ink); background-image: none; color: var(--on-ink); border: 0 !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html:root:root:root:root:root .button:not(.ghost):not(.quiet):not(.danger) svg { color: var(--on-ink); }
