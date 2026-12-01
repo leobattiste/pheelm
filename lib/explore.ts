@@ -78,6 +78,7 @@ export type Explore = {
   pinned: boolean;
   popular: Film[];
   recent: Film[];
+  winners: Film[];
   spotlights: DirectorSummary[];
   aroundTheWorld: { country: string; film: Film }[];
   watchlists: CommunityCollection[];
@@ -235,11 +236,14 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
   }
   for (const f of order) { if (hero.length >= 6) break; if (!hero.includes(f)) hero.push(f); }
 
-  // A film shows in one place only: the carousel first, then Popular, then New on Pheelm.
+  // A film shows in one place only: the carousel first, then Popular, then Recently added, then Award winners.
   const seen = new Set(hero.map((f) => f.id));
   const once = (list: Film[]) => list.filter((f) => !seen.has(f.id) && (seen.add(f.id), true)).slice(0, 12);
   const popular = once(popularAll);
   const recent = once(recentAll);
+  // Award winners: films that won something, a different handful each week, from different countries.
+  const winnersAll = spread(rotate(shuffled(usable.filter((f) => wins(f) > 0), (f) => f.id), week, 60), (f) => f.countries[0] ?? "");
+  const winners = once(winnersAll);
 
-  return { week: start, movieOfTheWeek, pinned: !!pinned, popular, recent, spotlights, aroundTheWorld, watchlists, browse: browseLinks(films), hero };
+  return { week: start, movieOfTheWeek, pinned: !!pinned, popular, recent, winners, spotlights, aroundTheWorld, watchlists, browse: browseLinks(films), hero };
 }
