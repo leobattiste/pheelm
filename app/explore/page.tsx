@@ -25,13 +25,13 @@ export default async function ExplorePage() {
 
       {x.popular.length > 0 && (
         <Row title="Popular" href="/films?sort=awards" chevron className="explore-row">
-          {x.popular.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} />)}
+          {x.popular.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} posterOnly />)}
         </Row>
       )}
 
       {x.recent.length > 0 && (
         <Row title="New on Pheelm" href="/films?sort=added" chevron className="explore-row">
-          {x.recent.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} />)}
+          {x.recent.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} posterOnly />)}
         </Row>
       )}
 
@@ -55,7 +55,6 @@ export default async function ExplorePage() {
                 <span className="xtile-art is-service">
                   {v.logo ? <img src={v.logo} alt="" loading="lazy" /> : <span className="xtile-initial">{v.label[0]}</span>}
                 </span>
-                <span className="xtile-name">{v.label}</span>
               </Link>
             </li>
           ))}
@@ -73,7 +72,6 @@ export default async function ExplorePage() {
                     <span className={`browse-big${y < 1930 ? " is-long" : ""}`}>{y < 1930 ? d.label : `’${d.label.slice(2)}`}</span>
                     <span className="browse-era" aria-hidden="true" />
                   </span>
-                  <span className="xtile-name">{d.label}</span>
                 </Link>
               </li>
             );

@@ -139,13 +139,13 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
   // Most popular: the most awarded films.
   // Known worldwide: the most awarded, no more than two from one country, so the row spans the world.
   const perPop = new Map<string, number>();
-  const popular = [...usable].sort(byPopularity).filter((f) => {
+  const popularAll = [...usable].sort(byPopularity).filter((f) => {
     const c = f.countries[0] ?? "";
     const n = perPop.get(c) ?? 0;
     if (n >= 2) return false;
     perPop.set(c, n + 1);
     return true;
-  }).slice(0, 12);
+  });
 
   // Movie of the week: the pinned film, or one of the 300 most popular films that have a synopsis
   // (and a trailer, when enough do), in turn.
@@ -155,14 +155,14 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
   const pool = shuffled(withTrailer.length >= 52 ? withTrailer : candidates, (f) => f.id);
   const movieOfTheWeek = pinned ?? rotate(pool, week, 1)[0] ?? null;
 
-  const recent = [...usable]
+  const recentAll = [...usable]
     .sort((a, b) => (b.published_at ?? b.created_at ?? "").localeCompare(a.published_at ?? a.created_at ?? ""))
-    .slice(0, 12);
+    .slice(0, 40);
 
-  // Director spotlight: eight directors a week, all with at least five films on Pheelm. Four are
+  // Director spotlight: eight directors a week, all with a photo and at least five films on Pheelm. Four are
   // among the best known (judged by their films' awards) and four are less known, so the row mixes both.
   const fame = (d: { films: Film[] }) => d.films.reduce((n, f) => n + wins(f) * 3 + noms(f), 0);
-  const eligible = directors.filter((d) => d.in_directory !== false && d.films.length >= 5);
+  const eligible = directors.filter((d) => d.in_directory !== false && !!d.photo_url && d.films.length >= 5);
   const ranked = [...eligible].sort((a, b) => fame(b) - fame(a) || a.id.localeCompare(b.id));
   const cut = Math.ceil(ranked.length / 3);
   const known = shuffled(ranked.slice(0, cut), (d) => d.id);
@@ -211,6 +211,12 @@ export async function getExplore(now = Date.now()): Promise<Explore> {
   const withLogo = pool.filter((f) => f.logo_url && f.id !== movieOfTheWeek?.id);
   const rest = withLogo.length >= 30 ? withLogo : pool.filter((f) => f.id !== movieOfTheWeek?.id);
   const hero = [...(movieOfTheWeek ? [movieOfTheWeek] : []), ...rotate(rest, week, 5)];
+
+  // A film shows in one place only: the carousel first, then Popular, then New on Pheelm.
+  const seen = new Set(hero.map((f) => f.id));
+  const once = (list: Film[]) => list.filter((f) => !seen.has(f.id) && (seen.add(f.id), true)).slice(0, 12);
+  const popular = once(popularAll);
+  const recent = once(recentAll);
 
   return { week: start, movieOfTheWeek, pinned: !!pinned, popular, recent, spotlights, aroundTheWorld, watchlists, browse: browseLinks(films), hero };
 }

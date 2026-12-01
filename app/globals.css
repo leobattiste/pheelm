@@ -3726,4 +3726,3 @@ html:root:root:root .xtile-art.browse-card { aspect-ratio: 2 / 3; padding: 0; ju
 .xtile-art.is-service { background: radial-gradient(120% 80% at 50% 30%, #2a2a2a, #0d0d0d); }
 .xtile-art.is-service img { width: 58%; aspect-ratio: 1; border-radius: 22%; object-fit: cover; box-shadow: 0 10px 30px rgb(0 0 0 / 0.45); }
 .xtile-initial { font-size: var(--t-3xl); font-weight: 700; color: #fff; }
-.xtile-name { overflow: hidden; font-size: var(--t-md); text-overflow: ellipsis; white-space: nowrap; }
