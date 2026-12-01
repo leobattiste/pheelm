@@ -37,8 +37,14 @@ export default async function ExplorePage() {
       )}
 
       {x.recent.length > 0 && (
-        <Row title="New on Pheelm" href="/films?sort=added" chevron className="explore-row">
+        <Row title="Recently added" href="/films?sort=added" chevron className="explore-row">
           {x.recent.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} posterOnly />)}
+        </Row>
+      )}
+
+      {x.winners.length > 0 && (
+        <Row title="Award winners" href="/films?award=won&sort=awards" chevron className="explore-row">
+          {x.winners.map((f) => <FilmCard key={f.id} film={toCard(f)} sizes={SIZES} posterOnly />)}
         </Row>
       )}
 
