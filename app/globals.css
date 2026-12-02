@@ -3858,3 +3858,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root 
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tab-bar .tab[aria-current="page"] { background: var(--ink) !important; color: var(--on-ink) !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tab-bar .tab[aria-current="page"] svg { color: var(--on-ink); }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tab-bar .tab[aria-current="page"] { height: 52px; align-self: center; }
+
+/* Menu bar: a little wider and taller so the selected tab is a short pill, not a circle. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-chrome="app"] .tab-bar { width: min(calc(100vw - 2 * var(--gutter)), 360px); max-width: none; height: 62px; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tab-bar .tab[aria-current="page"] { height: 48px; width: calc(100% - 6px); justify-self: center; align-self: center; border-radius: 999px; }
