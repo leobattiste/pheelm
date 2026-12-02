@@ -12,7 +12,7 @@ import {
   PencilEdit02Icon, PinIcon, PlayIcon, Search01Icon, Settings02Icon, Share08Icon, ShuffleIcon, SparklesIcon,
   SquareLock02Icon, ThreadsIcon, Tick02Icon, TranslateIcon, UserAdd01Icon, UserGroupIcon, UserIcon, ViewIcon, ViewOffIcon,
   UserCircleIcon, UserAccountIcon, UserMultiple02Icon, UserGroup02Icon,
-  Building04Icon, MoneyBag02Icon, ShieldUserIcon, Image03Icon,
+  Menu09Icon, Building04Icon, MoneyBag02Icon, ShieldUserIcon, Image03Icon,
 } from "@hugeicons/core-free-icons";
 
 import { GalleryHorizontalEndIcon, RectangleVerticalIcon } from "lucide-react";
@@ -55,6 +55,7 @@ const ICONS = {
   check: Tick02Icon,
   x: Cancel01Icon,
   close: Cancel01Icon,
+  menu: Menu09Icon,
   comment: Comment01Icon,
   reply: ArrowTurnBackwardIcon,
   at: AtIcon,
