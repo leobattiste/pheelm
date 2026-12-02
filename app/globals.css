@@ -3979,3 +3979,6 @@ html:root:root:root:root:root:root:root .menu-sheet :is(.menu-more a, .menu-more
 html:root:root:root:root:root:root:root .menu-sheet :is(.menu-more a, .menu-more-button)[aria-current="page"] { color: var(--ink); font-weight: 400; }
 html:root:root:root:root:root:root:root .menu-sheet .menu-more a .icon, html:root:root:root:root:root:root:root .menu-sheet .menu-more-button .icon { color: inherit; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-chrome="app"] .site-header { position: relative; top: auto; }
+
+/* Film posters are plain: just the image, no outline. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .film-card .poster { border: 0 !important; }
