@@ -3924,14 +3924,13 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
    Wordmark on the left; your profile, notifications and the menu on the right. The menu drops down from the top right. A sticky
    glass bar: the same dark glass, blur and 1px outline as every other floating layer. */
 html[data-chrome="app"] .site-header {
-  position: sticky; top: 0; z-index: 50; height: calc(var(--header) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--gutter) 0;
+  position: relative; z-index: 50; height: calc(var(--header) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--gutter) 0;
   background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent);
   -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
 }
 html[data-chrome="app"] main { padding-top: 0; }
 html[data-chrome="app"] .nav-progress.is-top { display: block; }
-@media (min-width: 801px) { html[data-chrome="app"] .film-art { top: calc(var(--header) + 24px); } }
 /* No menu bar at the bottom: the floating controls sit at the bottom edge. */
 html[data-chrome="app"] { --tab-h: 52px; --floating-bottom: var(--tab-gap); --tab-bar: calc(var(--tab-gap) + var(--space-12)); }
 .tab-bar { display: none !important; }
@@ -3958,3 +3957,25 @@ html:root:root:root:root:root[data-chrome="app"] .menu-sheet[open] { animation: 
 html:root:root:root:root:root[data-chrome="app"] .menu-sheet .menu-inner { padding: var(--space-8) var(--space-20) var(--space-20); }
 html:root:root:root:root:root[data-chrome="app"] .menu-sheet .menu-sections:first-child { padding-top: 0; }
 html:root:root:root:root:root:root:root:root .menu-sections a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+/* ---- Plain header: no background or border, icons with neither; the menu is full width with a close cross ---- */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-chrome="app"] .site-header {
+  background: transparent !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hbtn {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  width: 44px; height: 44px;
+}
+.hbtn .icon { width: 24px; height: 24px; }
+.hbtn[data-open] .icon { transform: none; }
+.hbtn-dot { top: 9px; right: 9px; }
+html:root:root:root:root:root:root[data-chrome="app"] .menu-sheet {
+  inset: 0 0 auto 0; width: 100%; max-width: none; max-height: 100dvh; border-radius: 0 0 var(--r) var(--r); border-top: 0 !important; transform-origin: top center;
+}
+html:root:root:root:root:root:root[data-chrome="app"] .menu-sheet .menu-inner { padding: 0 var(--gutter) var(--space-20); }
+html:root:root:root:root:root:root[data-chrome="app"] .menu-sheet .menu-top { height: calc(var(--header) + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); margin: 0; display: flex; align-items: center; justify-content: space-between; }
+/* Menu links: normal paragraph text; grey when you're not on them, white on the current page. */
+html:root:root:root:root:root:root:root .menu-sheet :is(.menu-more a, .menu-more-button) { font-size: var(--t-md); font-weight: 400; color: var(--muted); }
+html:root:root:root:root:root:root:root .menu-sheet :is(.menu-more a, .menu-more-button)[aria-current="page"] { color: var(--ink); font-weight: 400; }
+html:root:root:root:root:root:root:root .menu-sheet .menu-more a .icon, html:root:root:root:root:root:root:root .menu-sheet .menu-more-button .icon { color: inherit; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-chrome="app"] .site-header { position: relative; top: auto; }

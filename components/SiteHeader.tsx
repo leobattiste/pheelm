@@ -72,7 +72,7 @@ export default function SiteHeader() {
           {!!me?.unread && <span className="hbtn-dot" aria-hidden="true" />}
         </Link>
         <button type="button" className="hbtn menu-button" data-open={open || undefined} aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"} onClick={toggle}>
-          <Icon name="arrowDown" />
+          <Icon name="menu" />
         </button>
       </div>
 
@@ -86,6 +86,12 @@ export default function SiteHeader() {
       >
         {/* Focus lands on the menu itself when it opens, so no link shows a focus ring. */}
         <div className="menu-inner" tabIndex={-1} autoFocus>
+          <div className="menu-top">
+            <Link href="/" className="wordmark wordmark-type" aria-label={`${SITE_NAME}, home`}>{WORDMARK}</Link>
+            <button type="button" className="hbtn" onClick={() => menu.current?.close()} aria-label="Close menu">
+              <Icon name="close" />
+            </button>
+          </div>
           <nav className="menu-more menu-sections" aria-label="Explore">
             <Link href={EXPLORE.href} aria-current={current(EXPLORE.href)}><Icon name={EXPLORE.icon} />{EXPLORE.label}</Link>
           </nav>
