@@ -3891,3 +3891,17 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 }
 /* Menu bar: even 5px inset around the selected pill. */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-chrome="app"] .tab-bar { width: var(--fbar-w) !important; padding: 0 5px !important; }
+
+/* ---- One material: the menu bar's dark glass on every secondary control ----
+   The page's surface color at 70%, a 24px blur with extra saturation and a 1px outline at 14%. Controls that sit on a blurred layer
+   (sheets, modals, ⋯ menus, the menu bar) have no fill of their own. Primary, selected and the trailer button stay solid white. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .back-to-top, .quick-save, .option-dots > button, select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"])):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="page"], .button.primary, .pill-button.primary, .xhero-play)),
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > :is(.pill-button, .round-button):not([aria-pressed="true"]):not(.xhero-play),
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .more-menu > .round-button {
+  background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important; backdrop-filter: blur(24px) saturate(1.6) !important; box-shadow: none !important; color: var(--ink);
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.menu-sheet, .modal, .more-panel, .search-dialog, .tab-bar, .toast, .catalog-suggestions) :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .option-dots > button):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="page"], .button.primary)) {
+  background: transparent !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
