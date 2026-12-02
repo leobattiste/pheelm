@@ -1,5 +1,5 @@
 import { publicPageMetadata } from "@/lib/seo";
-import { PAGE_COPY, PAGE_SIZE } from "@/lib/site";
+import { PAGE_SIZE } from "@/lib/site";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import CommunityTile from "@/components/CommunityTile";
@@ -22,9 +22,8 @@ export default async function CollectionsPage() {
   const first = sortTiles(tiles, "popular").slice(0, PAGE_SIZE);
   return (
     <section className="page">
-      <header className="page-head intro-head">
+      <header className="page-head title-head">
         <h1>Watchlists</h1>
-        <p className="lead">{PAGE_COPY.collections}</p>
       </header>
       <Suspense fallback={<>
         <ToolbarSkeleton />
