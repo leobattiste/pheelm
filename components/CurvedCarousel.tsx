@@ -138,7 +138,7 @@ const CSS =
   ".clc-btns{display:flex;gap:10px}" +
   ".clc-btn{width:46px;height:46px;border-radius:999px;display:grid;place-items:center;color:var(--clc-ink);cursor:pointer;" +
   "background:color-mix(in srgb,var(--clc-ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--clc-ink) 16%,transparent);" +
-  "box-shadow:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);" +
+  "box-shadow:none;" +
   "transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .3s ease,border-color .3s ease}" +
   ".clc-btn:hover{transform:translateY(-2px) scale(1.06);background:color-mix(in srgb,var(--clc-ink) 16%,transparent);border-color:color-mix(in srgb,var(--clc-ink) 30%,transparent)}" +
   ".clc-btn:active{transform:scale(.94)}" +

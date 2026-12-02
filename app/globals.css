@@ -154,9 +154,9 @@ svg { flex-shrink: 0; }
   --control-gap: var(--space-8);
   --floating-width: min(340px, calc(85vw - 1.7 * var(--gutter)));
   --floating-bottom: calc(var(--space-12) + env(safe-area-inset-bottom));
-  --glass-bg: color-mix(in srgb, var(--surface, var(--bg)) 78%, transparent);
-  --glass-hover: color-mix(in srgb, var(--surface, var(--bg)) 90%, transparent);
-  --glass-filter: blur(24px) saturate(1.6);
+  --glass-bg: var(--bg);
+  --glass-hover: var(--bg);
+  --glass-filter: none;
   --glass-shadow: 0 12px 40px -12px rgb(0 0 0 / 0.45), 0 2px 8px rgb(0 0 0 / 0.12);
   --control-icon: 24.5px;
   --control-icon-sm: 24.5px;
@@ -3880,7 +3880,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
   flex: 0 0 var(--fpill) !important; width: var(--fpill) !important; min-width: 0 !important; height: 52px !important; border-radius: 999px !important;
 }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.floating-controls .film-bar > :is(.pill-button, .round-button):not(.primary):not([aria-pressed="true"]), .floating-controls > .back-to-top, .pagination-controls > .back-to-top) {
-  background: color-mix(in srgb, var(--surface, var(--bg)) 78%, transparent) !important;
+  background: var(--bg) !important;
   border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.6) !important; backdrop-filter: blur(24px) saturate(1.6) !important; color: var(--ink) !important;
 }
@@ -3896,7 +3896,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .back-to-top, .quick-save, .option-dots > button, select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"])):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="page"], .button.primary, .pill-button.primary, .xhero-play)),
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > :is(.pill-button, .round-button):not([aria-pressed="true"]):not(.xhero-play),
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .more-menu > .round-button {
-  background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent) !important;
+  background: var(--bg) !important;
   border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.6) !important; backdrop-filter: blur(24px) saturate(1.6) !important; box-shadow: none !important; color: var(--ink);
 }
@@ -3906,7 +3906,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 
 /* ---- Cards use the same dark glass: directors, watchlists/collections and films (their poster tile) ---- */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.collection-tile, .xtile-art.is-genre) {
-  background-color: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent) !important; background-image: none;
+  background-color: var(--bg) !important; background-image: none;
   border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; box-shadow: none !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
 }
@@ -3925,7 +3925,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
    glass bar: the same dark glass, blur and 1px outline as every other floating layer. */
 html[data-chrome="app"] .site-header {
   position: relative; z-index: 50; height: calc(var(--header) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--gutter) 0;
-  background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent);
+  background: var(--bg);
   -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
 }
@@ -3937,7 +3937,7 @@ html[data-chrome="app"] { --tab-h: 52px; --floating-bottom: var(--tab-gap); --ta
 
 .hbtn { position: relative; display: inline-grid; place-items: center; width: 48px; height: 40px; padding: 0; border-radius: 999px; color: var(--ink); cursor: pointer; font: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hbtn {
-  background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent) !important;
+  background: var(--bg) !important;
   border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.6) !important; backdrop-filter: blur(24px) saturate(1.6) !important;
 }
@@ -3991,14 +3991,14 @@ html:root:root:root:root .page-head.title-head { padding: var(--space-16) 0 var(
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.menu-sheet, .modal, .more-panel, .search-dialog, .toast) :is(button, a, .button, .chip, .pill-button, .round-button, .option-dots > button):not(:where(select, input, textarea, .select, [role="combobox"], [aria-haspopup="listbox"])) { border: 0 !important; }
 /* Profile heads (people and directors) and list-view film rows: the same dark glass. */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.person-head, [data-grid="list"] .film-grid .film-card a) {
-  background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent) !important; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  background: var(--bg) !important; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border-radius: var(--r) !important;
 }
 [data-grid="list"] .film-grid { gap: var(--space-8) !important; border-top: 0 !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root [data-grid="list"] .film-grid .film-card a { padding: var(--space-12); }
 /* Discussions: one glass box; the textarea and the footer sit inside it with no inner lines. */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .composer {
-  background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent) !important; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  background: var(--bg) !important; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border-radius: var(--r); overflow: hidden;
 }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .composer :is(textarea, .composer-foot) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
@@ -4010,3 +4010,6 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .menu-sheet .menu-logout, html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .menu-sheet .menu-logout .icon { color: var(--error) !important; }
 /* The menu is rounded on all four corners. */
 html:root:root:root:root:root:root:root:root[data-chrome="app"] .menu-sheet { border-radius: var(--r) !important; inset: 8px 8px auto 8px; width: auto; }
+
+/* No blur anywhere: surfaces are the plain page background. */
+*, *::before, *::after, ::backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
