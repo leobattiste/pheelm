@@ -3982,3 +3982,6 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 
 /* Film posters are plain: just the image, no outline. */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .film-card .poster { border: 0 !important; }
+
+/* A visible page title with a little air, under the header. */
+html:root:root:root:root .page-head.title-head { padding: var(--space-16) 0 var(--space-12); }
