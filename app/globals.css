@@ -3852,3 +3852,9 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .quick-save, .option-dots > button, .button.ghost, select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"])):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="page"], .button.primary, .xhero-play, .more-panel > *, .tab)) {
   border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
 }
+
+/* Menu bar: the current tab is a solid white (ink) circle with a black icon, like a selected primary icon button; the rest are plain white icons. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tab-bar .tab { color: var(--ink) !important; background: transparent !important; border: 0 !important; border-radius: 999px; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tab-bar .tab[aria-current="page"] { background: var(--ink) !important; color: var(--on-ink) !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tab-bar .tab[aria-current="page"] svg { color: var(--on-ink); }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tab-bar .tab[aria-current="page"] { height: 52px; align-self: center; }
