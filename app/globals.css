@@ -3774,9 +3774,6 @@ html:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .m
 /* The hero holds the actions now, so the first section starts the column. */
 .film-body > #film-title + .film-section { margin-top: 0; padding-top: 0; border-top: 0; }
 
-/* Film hero: muted trailer fills the card (16:9 scaled to cover the 2:3 frame) once it's ready. */
-.fhero-video { position: absolute; top: 50%; left: 50%; height: 100%; width: calc(100% * 16 / 9 * 3 / 2); min-width: 100%; transform: translate(-50%, -50%); border: 0; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; }
-.fhero-video.is-ready { opacity: 1; }
 
 /* Film hero: the trailer button is solid white. */
 html:root:root:root:root:root:root:root:root:root:root:root .fhero .film-actions > .xhero-play { background: #fff !important; border-color: #fff !important; color: #000; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -3862,3 +3859,10 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root 
 /* Menu bar: a little wider and taller so the selected tab is a short pill, not a circle. */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-chrome="app"] .tab-bar { width: min(calc(100vw - 2 * var(--gutter)), 360px); max-width: none; height: 62px; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tab-bar .tab[aria-current="page"] { height: 48px; width: calc(100% - 6px); justify-self: center; align-self: center; border-radius: 999px; }
+
+/* ---- Short pills instead of circles; the secondary outline as the menu's separator lines ---- */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.round-button, .back-to-top, .option-dots > button, .xhero-play, .fhero .film-actions > .more-menu > .round-button, .film-bar > .round-button) {
+  width: calc(var(--control) * 1.3) !important; min-width: 0 !important; flex: 0 0 calc(var(--control) * 1.3) !important; border-radius: 999px !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .quick-save { width: 48px !important; border-radius: 999px !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.menu-more, .menu-site):not(:first-child) { border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; }
