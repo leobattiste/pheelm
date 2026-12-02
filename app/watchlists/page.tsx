@@ -22,7 +22,7 @@ export default async function CollectionsPage() {
   const first = sortTiles(tiles, "popular").slice(0, PAGE_SIZE);
   return (
     <section className="page">
-      <header className="page-head title-head">
+      <header className="page-head intro-head">
         <h1>Watchlists</h1>
       </header>
       <Suspense fallback={<>

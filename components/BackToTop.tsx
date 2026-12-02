@@ -28,9 +28,7 @@ export default function BackToTop() {
   useEffect(() => {
     if (movie) return;
     const update = () => {
-      const bottom = document.querySelector(".pagination-controls")?.getBoundingClientRect();
-      const visible = bottom && bottom.top < window.innerHeight && bottom.bottom > 0;
-      setShownOn(window.scrollY > 160 && !visible ? path : null);
+      setShownOn(window.scrollY > 160 ? path : null);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });

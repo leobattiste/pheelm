@@ -3985,3 +3985,28 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 
 /* A visible page title with a little air, under the header. */
 html:root:root:root:root .page-head.title-head { padding: var(--space-16) 0 var(--space-12); }
+
+/* ---- Batch: sheets, cards, discussions, load more, log out, menu corners ---- */
+/* Buttons and links inside sheets, modals and ⋯ menus have no outline (fields and dropdowns keep theirs). */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.menu-sheet, .modal, .more-panel, .search-dialog, .toast) :is(button, a, .button, .chip, .pill-button, .round-button, .option-dots > button):not(:where(select, input, textarea, .select, [role="combobox"], [aria-haspopup="listbox"])) { border: 0 !important; }
+/* Profile heads (people and directors) and list-view film rows: the same dark glass. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.person-head, [data-grid="list"] .film-grid .film-card a) {
+  background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent) !important; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border-radius: var(--r) !important;
+}
+[data-grid="list"] .film-grid { gap: var(--space-8) !important; border-top: 0 !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root [data-grid="list"] .film-grid .film-card a { padding: var(--space-12); }
+/* Discussions: one glass box; the textarea and the footer sit inside it with no inner lines. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .composer {
+  background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent) !important; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border-radius: var(--r); overflow: hidden;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .composer :is(textarea, .composer-foot) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .composer .button:not(.ghost):disabled { opacity: 0.45; background: var(--ink) !important; color: var(--on-ink) !important; }
+/* Load more: the full width of the list; back-to-top floats where it always does. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .pagination-controls { display: block; width: 100%; height: auto; position: static; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .pagination-controls > .button.more { position: static; width: 100% !important; height: 52px; border-radius: 999px; }
+/* Log out is red, text and icon. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .menu-sheet .menu-logout, html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .menu-sheet .menu-logout .icon { color: var(--error) !important; }
+/* The menu is rounded on all four corners. */
+html:root:root:root:root:root:root:root:root[data-chrome="app"] .menu-sheet { border-radius: var(--r) !important; inset: 8px 8px auto 8px; width: auto; }
