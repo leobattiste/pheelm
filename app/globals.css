@@ -1824,8 +1824,6 @@ html[data-chrome="app"] {
   --floating-bottom: calc(var(--tab-gap) + var(--tab-h) + 10px);
   --tab-bar: calc(var(--tab-h) + var(--tab-gap) + var(--space-12));
 }
-html[data-chrome="app"] .site-header { display: contents; }
-html[data-chrome="app"] .site-header > :not(dialog) { display: none !important; }
 html[data-chrome="app"] .site-footer { display: none; }
 html[data-chrome="app"] body { padding-bottom: var(--tab-bar); }
 html[data-chrome="app"] .tab-bar {
@@ -3920,3 +3918,43 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
   background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .more-panel :is(a, button) { border: 0 !important; }
+
+
+/* ---- The header replaces the menu bar ----
+   Wordmark on the left; your profile, notifications and the menu on the right. The menu drops down from the top right. A sticky
+   glass bar: the same dark glass, blur and 1px outline as every other floating layer. */
+html[data-chrome="app"] .site-header {
+  position: sticky; top: 0; z-index: 50; height: calc(var(--header) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--gutter) 0;
+  background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+html[data-chrome="app"] main { padding-top: 0; }
+html[data-chrome="app"] .nav-progress.is-top { display: block; }
+@media (min-width: 801px) { html[data-chrome="app"] .film-art { top: calc(var(--header) + 24px); } }
+/* No menu bar at the bottom: the floating controls sit at the bottom edge. */
+html[data-chrome="app"] { --tab-h: 52px; --floating-bottom: var(--tab-gap); --tab-bar: calc(var(--tab-gap) + var(--space-12)); }
+.tab-bar { display: none !important; }
+
+.hbtn { position: relative; display: inline-grid; place-items: center; width: 48px; height: 40px; padding: 0; border-radius: 999px; color: var(--ink); cursor: pointer; font: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hbtn {
+  background: color-mix(in srgb, var(--surface, var(--bg)) 70%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important; backdrop-filter: blur(24px) saturate(1.6) !important;
+}
+.hbtn .icon { width: 22px; height: 22px; stroke-width: 1.6; transition: transform 0.2s var(--ease); }
+.hbtn[data-open] .icon { transform: rotate(180deg); }
+.header-tools { gap: var(--space-8); }
+.hbtn-dot { position: absolute; top: 7px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); }
+
+/* The menu drops down from the top right. */
+html:root:root:root:root:root[data-chrome="app"] .menu-sheet {
+  position: fixed; inset: calc(var(--header) + env(safe-area-inset-top) + 8px) var(--gutter) auto auto; margin: 0; transform: none;
+  width: min(320px, calc(100vw - 2 * var(--gutter))); max-width: none; max-height: calc(100dvh - var(--header) - env(safe-area-inset-top) - 24px);
+  transform-origin: top right; overflow-y: auto;
+}
+html:root:root:root:root:root[data-chrome="app"] .menu-sheet[open] { animation: menu-drop 0.2s var(--ease); }
+@keyframes menu-drop { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+html:root:root:root:root:root[data-chrome="app"] .menu-sheet .menu-inner { padding: var(--space-8) var(--space-20) var(--space-20); }
+html:root:root:root:root:root[data-chrome="app"] .menu-sheet .menu-sections:first-child { padding-top: 0; }
+html:root:root:root:root:root:root:root:root .menu-sections a[aria-current="page"] { color: var(--ink); font-weight: 600; }

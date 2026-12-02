@@ -6,7 +6,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import Link from "next/link";
 import BackToTop from "@/components/BackToTop";
 import NewsletterForm from "@/components/NewsletterForm";
-import TabBar from "@/components/TabBar";
 import PhotoZoom from "@/components/PhotoZoom";
 import WelcomeNudge from "@/components/WelcomeNudge";
 import Toaster from "@/components/Toast";
@@ -185,7 +184,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
         </footer>
-        <TabBar />
         <PhotoZoom />
         <BackToTop />
         <WelcomeNudge />

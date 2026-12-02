@@ -161,7 +161,7 @@ export async function FilmPageView({ params }: Params) {
         {/* Hands the film's colour to the whole page, header and footer included, while it's open. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-        <Breadcrumbs parent="Films" href="/films" current={film.title} currentHref={filmPath(film.slug, film.directors)} />
+        <Breadcrumbs silent parent="Films" href="/films" current={film.title} currentHref={filmPath(film.slug, film.directors)} />
 
         <div className="film-art">
           <div className={`fhero${still ? " has-logo" : ""}`} style={tintStyle(film.color)}>
