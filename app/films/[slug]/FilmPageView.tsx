@@ -1,4 +1,3 @@
-import HeroTrailer from "@/components/HeroTrailer";
 import AwardsDialog from "@/components/AwardsDialog";
 import { pageMetadata, privateMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -173,7 +172,6 @@ export async function FilmPageView({ params }: Params) {
               ) : (
                 <Poster title={film.title} year={film.year} directors={directorNames} src={film.poster_url} sizes="(min-width: 800px) 46vw, 100vw" priority hero />
               )}
-              {still && embed && <HeroTrailer embed={embed} title={film.title} />}
             </div>
             <div className="xhero-info">
               {still && film.logo_url && (
