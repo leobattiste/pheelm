@@ -92,7 +92,7 @@ export async function FilmPageView({ params }: Params) {
   const embed = trailerEmbed(film.trailer_url);
   const directorNames = film.directors.map((d) => d.name);
   // The hero is a still with the title logo on it when the film has a logo; otherwise its poster.
-  const still = film.logo_url ? film.stills?.[0] ?? film.backdrop_url ?? null : null;
+  const still: string | null = null;
   const service = streamingService(film.watch);
 
   const runtime = runtimeLabel(film.runtime);
@@ -211,7 +211,8 @@ export async function FilmPageView({ params }: Params) {
 
         <div className="film-body">
           {/* The title shows in the breadcrumb above the hero; the heading stays for screen readers and search. */}
-          <h1 className="visually-hidden" id="film-title">{film.title}</h1>
+          <h1 className="film-title" id="film-title">{film.title}</h1>
+          {directorNames.length > 0 && <p className="film-directed">Directed by {directorNames.join(", ")}</p>}
 
           {/* The story, headed like the sections below it. */}
           {(film.note || film.synopsis) && (
@@ -230,7 +231,7 @@ export async function FilmPageView({ params }: Params) {
 
           {/* 2. About: small facts to scan. */}
           <section className="film-section" aria-labelledby="details-h">
-            <h2 id="details-h">Details</h2>
+            <h2 id="details-h">Overview</h2>
             <dl className="details film-about">
               {details.filter(([, v]) => v).map(([k, v]) => (
                 <div key={k}>
