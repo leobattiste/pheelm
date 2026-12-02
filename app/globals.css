@@ -4013,3 +4013,13 @@ html:root:root:root:root:root:root:root:root[data-chrome="app"] .menu-sheet { bo
 
 /* No blur anywhere: surfaces are the plain page background. */
 *, *::before, *::after, ::backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* Sheets and modals: the site's black, nothing dimmed behind them. */
+html:root:root:root:root dialog::backdrop, html:root:root:root:root .menu-sheet::backdrop, html:root:root:root:root .modal::backdrop { background: transparent !important; animation: none; }
+html:root:root:root:root[data-chrome="app"] body:has(dialog:modal)::after { display: none !important; }
+html:root:root:root:root :is(.modal, .menu-sheet, .search-dialog) { background: var(--bg) !important; }
+/* The ⋯ on profile, director and watchlist pages: just the icon, no border or padding. */
+html:root:root:root:root:root:root:root:root:root:root .more-menu.is-corner > .more-button { border: 0 !important; padding: 0 !important; background: transparent !important; width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important; box-shadow: none !important; }
+/* Film page title and director under the poster. */
+.film-title { font-size: var(--t-xl, 1.75rem); line-height: 1.15; letter-spacing: -0.02em; }
+.film-directed { margin-top: var(--space-4); color: var(--muted); }
