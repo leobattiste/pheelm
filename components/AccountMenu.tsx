@@ -7,12 +7,10 @@ import { getBrowserClient } from "@/lib/supabase/client";
 import Icon from "./Icon";
 import { openSignIn } from "./SignInSheet";
 import GridToggle from "./GridToggle";
-import ThemeToggle from "./ThemeToggle";
 
 /** Theme and poster view, each option its own round button, with a line above and below. */
 const VIEW_SETTINGS = (
   <div className="menu-more menu-view-settings" role="group" aria-label="Display">
-    <div className="menu-setting"><span>Theme</span><ThemeToggle /></div>
     <div className="menu-setting"><span>Grid</span><GridToggle /></div>
   </div>
 );
@@ -78,15 +76,9 @@ export default function AccountMenu({ onNavigate, children }: { onNavigate: () =
   const current = (href: string) => (path === href ? "page" : undefined);
 
   return (
-    <><nav className="menu-more menu-account" aria-label="Your account">
-      <Link href={me.handle ? `/@${me.handle}` : "/profile"} aria-current={me.handle && path === `/@${me.handle}` ? "page" : current("/profile")}><Icon name="userAccount" />Profile</Link>
-      <Link href="/notifications" aria-current={current("/notifications")}>
-        <Icon name="bell" />Notifications
-        {me.unread > 0 && <span className="badge" aria-label={`${me.unread} new`}>{me.unread > 9 ? "9+" : me.unread}</span>}
-      </Link>
+    <>{children}<nav className="menu-more menu-account" aria-label="Your account">
       <Link href="/account" aria-current={current("/account")}><Icon name="gear" />Settings</Link>
     </nav>
-    {children}
     {VIEW_SETTINGS}
     <nav className="menu-more menu-account menu-signout" aria-label="Session">
       <form action="/auth/signout" method="post">

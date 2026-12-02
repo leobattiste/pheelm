@@ -14,20 +14,15 @@ export type TourStep = {
 };
 export type Tour = { id: string; match: (path: string) => boolean; doneLabel: string; steps: (member: boolean) => TourStep[] };
 
-const tab = (label: string) => `.tab-bar [aria-label^="${label}"]`;
-
 export const MENU_TOUR: Tour = {
   id: "menu",
   match: () => true,
   doneLabel: "Start exploring",
   steps: (member) => [
-    { targets: [tab("Explore")], title: "Explore", text: "This week on Pheelm: the movie of the week and more picks, then rows by decade, genre, country and streaming service." },
-    { targets: [tab("Films")], title: "Films", text: "Browse films by Black directors from around the world. Search, filter, and find something new to watch." },
-    { targets: [tab("Watchlists")], title: "Watchlists", text: "Discover and create watchlists, share your favorites, and connect with other film enthusiasts through comments." },
-    { targets: [tab("Directors")], title: "Directors", text: "Learn about filmmakers, explore their work, and follow your favorites." },
-    { targets: [tab("More")], ...(member
-      ? { title: "Your profile", text: "Your profile, notifications and settings are here, with help and every other page on Pheelm." }
-      : { title: "Join the community", text: "Sign in here, or create a free account to save films, follow directors and join conversations." }) },
+    { targets: [".site-header .menu-button"], title: "Menu", text: "Explore, Films, Watchlists and Directors are all in this menu, with help and every other page on Pheelm." },
+    ...(member
+      ? [{ targets: [".site-header [aria-label=\"Your profile\"]"], title: "Your profile", text: "Your profile is here, with your notifications next to it." }]
+      : [{ targets: [".site-header .header-signin"], title: "Join the community", text: "Sign in here, or create a free account to save films, follow directors and join conversations." }]),
   ],
 };
 

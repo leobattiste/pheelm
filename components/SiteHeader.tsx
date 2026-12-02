@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { INSTAGRAM_URL, SITE_NAME, THREADS_URL, WORDMARK } from "@/lib/site";
 import AccountMenu from "./AccountMenu";
+import NavProgressLine from "./NavProgressLine";
+import { chromeFor } from "@/lib/chrome";
 import FeedbackLink from "./FeedbackLink";
 import Icon, { type IconName } from "./Icon";
 import SignInSheet, { openSignIn } from "./SignInSheet";
 
+const EXPLORE: { href: string; label: string; icon: IconName } = { href: "/explore", label: "Explore", icon: "discoverSquare" };
 const MAIN: { href: string; label: string; icon: IconName }[] = [
-  { href: "/explore", label: "Explore", icon: "discoverSquare" },
   { href: "/films", label: "Films", icon: "film" },
   { href: "/watchlists", label: "Watchlists", icon: "stack" },
   { href: "/directors", label: "Directors", icon: "users2" },
@@ -20,7 +22,20 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
+  const [me, setMe] = useState<{ handle: string | null; unread: number } | null>(null);
   const current = (href: string) => (pathname === href || pathname.startsWith(href + "/") ? "page" : undefined);
+
+  // Which kind of page this is (set before paint on the first load, then on every navigation).
+  useEffect(() => { document.documentElement.dataset.chrome = chromeFor(decodeURIComponent(pathname)); }, [pathname]);
+
+  // Your profile link and the notification dot come from the account menu's lookup.
+  useEffect(() => {
+    const seen = (window as { __pheelmMe?: { handle: string | null; unread: number } }).__pheelmMe;
+    if (seen) setMe(seen);
+    const on = (e: Event) => setMe((e as CustomEvent<{ handle: string | null; unread: number }>).detail);
+    window.addEventListener("pheelm:me", on);
+    return () => window.removeEventListener("pheelm:me", on);
+  }, []);
 
   // Close the menu when the page changes.
   useEffect(() => {
@@ -45,15 +60,19 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <Link href="/" className="wordmark wordmark-type" aria-label={`${SITE_NAME}, home`}>{WORDMARK}</Link>
-      {/* Visitors (early access): just Sign in. Which set shows is decided before paint (data-auth). */}
-      <div className="header-tools visitor-only">
-        <button type="button" className="header-signin" onClick={(e) => { if (!openSignIn("signin")) location.href = "/login"; (e.currentTarget as HTMLButtonElement).blur(); }}>
+      <NavProgressLine top />
+      {/* Visitors: Sign in. Members: profile, notifications. Everyone: the menu. Which set shows is decided before paint (data-auth). */}
+      <div className="header-tools">
+        <button type="button" className="header-signin visitor-only" onClick={(e) => { if (!openSignIn("signin")) location.href = "/login"; (e.currentTarget as HTMLButtonElement).blur(); }}>
           Sign in
         </button>
-      </div>
-      <div className="header-tools member-only">
-        <button type="button" className="icon-button menu-button" aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"} onClick={toggle}>
-          <span className="burger" aria-hidden="true"><span /><span /></span>
+        <Link href={me?.handle ? `/@${me.handle}` : "/profile"} className="hbtn member-only" aria-label="Your profile" title="Profile"><Icon name="userAccount" /></Link>
+        <Link href="/notifications" className="hbtn member-only" aria-label={me?.unread ? `Notifications, ${me.unread} new` : "Notifications"} title="Notifications">
+          <Icon name="bell" />
+          {!!me?.unread && <span className="hbtn-dot" aria-hidden="true" />}
+        </Link>
+        <button type="button" className="hbtn menu-button" data-open={open || undefined} aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"} onClick={toggle}>
+          <Icon name="arrowDown" />
         </button>
       </div>
 
@@ -67,13 +86,10 @@ export default function SiteHeader() {
       >
         {/* Focus lands on the menu itself when it opens, so no link shows a focus ring. */}
         <div className="menu-inner" tabIndex={-1} autoFocus>
-          <div className="menu-top">
-            <Link href="/" className="wordmark wordmark-type" aria-label={`${SITE_NAME}, home`}>{WORDMARK}</Link>
-            <button type="button" className="icon-button" onClick={() => menu.current?.close()} aria-label="Close menu">
-              <Icon name="close" />
-            </button>
-          </div>
-          <nav className="menu-main" aria-label="Sections">
+          <nav className="menu-more menu-sections" aria-label="Explore">
+            <Link href={EXPLORE.href} aria-current={current(EXPLORE.href)}><Icon name={EXPLORE.icon} />{EXPLORE.label}</Link>
+          </nav>
+          <nav className="menu-more menu-sections" aria-label="Sections">
             {MAIN.map((l) => (
               <Link key={l.href} href={l.href} aria-current={current(l.href)}><Icon name={l.icon} />{l.label}</Link>
             ))}
