@@ -3866,3 +3866,28 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .quick-save { width: 48px !important; border-radius: 999px !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.menu-more, .menu-site):not(:first-child) { border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; }
+
+/* ---- Floating controls above the menu bar: aligned, same glass as the bar ----
+   The film bar (trailer, watchlist, share) plus back-to-top are four equal short pills that span exactly the menu bar's width, with
+   the same 10px gap. They use the menu bar's own dark glass (not the see-through fill), so they read the same over any poster. */
+:root { --fbar-w: min(calc(100vw - 2 * var(--gutter)), 360px); --fpill-gap: 10px; --fpill: calc((var(--fbar-w) - 3 * var(--fpill-gap)) / 4); }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-chrome="app"] .floating-controls {
+  width: var(--fbar-w) !important; left: 50% !important; right: auto !important; transform: translateX(-50%); gap: var(--fpill-gap) !important; justify-content: flex-end;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .floating-controls > .film-bar.film-bar {
+  flex: 0 0 auto !important; width: auto !important; gap: var(--fpill-gap) !important; padding: 0 !important; height: 52px !important;
+  border: 0 !important; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.floating-controls .film-bar > :is(.pill-button, .round-button), .floating-controls > .back-to-top, .pagination-controls > .back-to-top) {
+  flex: 0 0 var(--fpill) !important; width: var(--fpill) !important; min-width: 0 !important; height: 52px !important; border-radius: 999px !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.floating-controls .film-bar > :is(.pill-button, .round-button):not(.primary):not([aria-pressed="true"]), .floating-controls > .back-to-top, .pagination-controls > .back-to-top) {
+  background: color-mix(in srgb, var(--surface, var(--bg)) 78%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important; backdrop-filter: blur(24px) saturate(1.6) !important; color: var(--ink) !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .floating-controls .film-bar > :is(.pill-button.primary, [aria-pressed="true"]) {
+  background: var(--ink) !important; color: var(--on-ink) !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* Menu bar: even 5px inset around the selected pill. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-chrome="app"] .tab-bar { width: var(--fbar-w) !important; padding: 0 5px !important; }
