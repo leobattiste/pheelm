@@ -1,7 +1,6 @@
 import { filmPath } from "@/lib/film-links";
 import { srcSet, tintStyle } from "@/lib/format";
 import type { Film } from "@/lib/types";
-import { streamingService } from "@/lib/watch";
 import FilmLink from "./Transitions";
 
 /**
@@ -16,7 +15,6 @@ export default function ExploreHero({ films }: { films: Film[] }) {
     <section className="xhero" aria-label="This week’s picks">
       <ul className="xhero-track">
         {films.map((f, i) => {
-          const s = streamingService(f.watch);
           const names = f.directors.map((d) => d.name);
           const href = filmPath(f.slug, names);
           const still = f.logo_url ? f.stills?.[0] ?? f.backdrop_url ?? null : null;
@@ -33,7 +31,6 @@ export default function ExploreHero({ films }: { films: Film[] }) {
                 {i === 0 && <span className="xhero-kicker">Movie of the week</span>}
                 {f.logo_url ? <img className="xhero-logo" src={f.logo_url} alt={f.title} /> : <h2 className="xhero-title">{f.title}</h2>}
                 <p className="xhero-meta">
-                  {s && <img className="xhero-service" src={s.logo} alt={s.name} title={s.name} />}
                   <span>{[f.year, f.genres[0]].filter(Boolean).join(" · ")}</span>
                 </p>
               </div>

@@ -55,7 +55,7 @@ export default async function ExplorePage() {
       )}
 
       {x.watchlists.length > 0 && (
-        <Row title="From the community" href="/watchlists" chevron className="explore-row">
+        <Row title="Featured watchlists" href="/watchlists" chevron className="explore-row">
           {x.watchlists.map((c) => <CommunityTile key={c.id} c={c} />)}
         </Row>
       )}

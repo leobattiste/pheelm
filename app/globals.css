@@ -4027,3 +4027,14 @@ html:root:root:root:root:root:root:root:root:root:root .more-menu.is-corner > .m
 /* 30px between the header and the first thing on every page (heroes included). */
 html:root:root:root:root:root:root:root:root[data-chrome="app"] main { padding-top: 30px !important; }
 html:root:root:root:root:root:root:root:root[data-chrome="app"] .xhero { padding-top: 0 !important; }
+
+/* 30px under the header on every page, the landing page included. */
+html:root:root:root:root:root:root:root:root:root main { padding-top: 30px !important; }
+html:root:root:root:root:root:root:root:root:root main:has(.feature) { margin-top: 0 !important; }
+html:root:root:root:root:root:root:root:root:root[data-chrome="admin"] main { padding-top: 0 !important; }
+/* Phones: the menu fills the screen, square and borderless. */
+@media (max-width: 799px) {
+  html:root:root:root:root:root:root:root:root:root:root .menu-sheet { inset: 0 !important; width: 100% !important; height: 100dvh !important; max-height: 100dvh !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; }
+}
+/* Every ⋯ is just the icon, except the one beside Watchlist on a film page. */
+html:root:root:root:root:root:root:root:root:root:root:root:root .more-menu > .more-button:not(.film-actions .more-button) { border: 0 !important; padding: 0 !important; background: transparent !important; width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important; box-shadow: none !important; }
