@@ -2,6 +2,7 @@ import { publicPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import DonateForm from "@/components/DonateForm";
+import DonateThanks from "@/components/DonateThanks";
 
 export const metadata: Metadata = publicPageMetadata("/donate");
 
@@ -24,9 +25,7 @@ export default async function DonatePage({ searchParams }: { searchParams: Promi
           </header>
         </div>
         <div className="form-split-form">
-          {thanks !== undefined && (
-            <p className="donate-thanks" role="status">Thank you for your donation. It means a lot.</p>
-          )}
+          {thanks !== undefined && <DonateThanks />}
           {error !== undefined && (
             <p className="form-error" role="alert">Checkout couldn&rsquo;t open. Please try again.</p>
           )}
