@@ -22,9 +22,6 @@ export default async function DonatePage({ searchParams }: { searchParams: Promi
               of films and directors, and keep Pheelm free and accessible to everyone.
             </p>
           </header>
-          <div className="muted info-note donate-notes">
-            <p>For a problem with a payment, <Link href="/contact">contact us</Link>.</p>
-          </div>
         </div>
         <div className="form-split-form">
           {thanks !== undefined && (
@@ -35,6 +32,7 @@ export default async function DonatePage({ searchParams }: { searchParams: Promi
           )}
           <DonateForm />
           <p className="muted donate-secure">Payments are handled securely by Stripe. We don&rsquo;t manage or see your card details.</p>
+          <p className="muted donate-secure">For a problem with a payment, <Link href="/contact">contact us</Link>.</p>
         </div>
       </div>
     </article>
