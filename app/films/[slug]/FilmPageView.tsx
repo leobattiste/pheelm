@@ -21,7 +21,6 @@ import { getWatchlistTiles } from "@/lib/community";
 import { filmPageCatalog, toCard } from "@/lib/data";
 import { personInfo, roleLabel } from "@/lib/roles";
 import { countryName, listJoin, moneyLabel, runtimeLabel, tintStyle, trailerEmbed } from "@/lib/format";
-import { streamingService } from "@/lib/watch";
 import { SITE_URL } from "@/lib/supabase/config";
 import type { Award, Credit, Role } from "@/lib/types";
 import Row from "@/components/Row";
@@ -93,7 +92,6 @@ export async function FilmPageView({ params }: Params) {
   const directorNames = film.directors.map((d) => d.name);
   // The hero is a still with the title logo on it when the film has a logo; otherwise its poster.
   const still: string | null = null;
-  const service = streamingService(film.watch);
 
   const runtime = runtimeLabel(film.runtime);
 
@@ -179,8 +177,6 @@ export async function FilmPageView({ params }: Params) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img className="xhero-logo" src={film.logo_url} alt={film.title} />
                   <p className="xhero-meta">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {service && <img className="xhero-service" src={service.logo} alt={service.name} title={service.name} />}
                     <span>{[film.year, film.genres[0]].filter(Boolean).join(" · ")}</span>
                   </p>
                 </>
