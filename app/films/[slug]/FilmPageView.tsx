@@ -161,11 +161,6 @@ export async function FilmPageView({ params }: Params) {
 
         <Breadcrumbs silent parent="Films" href="/films" current={film.title} currentHref={filmPath(film.slug, film.directors)} />
 
-        <header className="film-heading">
-          <h1 className="film-title" id="film-title">{film.title}</h1>
-          {directorNames.length > 0 && <p className="film-directed">Directed by {directorNames.join(", ")}</p>}
-        </header>
-
         <div className="film-art">
           <div className={`fhero${still ? " has-logo" : ""}`} style={tintStyle(film.color)}>
             <div className="fhero-media">
@@ -209,6 +204,11 @@ export async function FilmPageView({ params }: Params) {
             </div>
           </div>
         </div>
+
+        <header className="film-heading">
+          <h1 className="film-title" id="film-title">{film.title}</h1>
+          {directorNames.length > 0 && <p className="film-directed">Directed by {directorNames.join(", ")}</p>}
+        </header>
 
         <div className="film-body">
 
