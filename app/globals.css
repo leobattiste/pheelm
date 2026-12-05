@@ -4070,3 +4070,8 @@ html:root:root:root:root:root:root:root:root:root:root:root:root .donate-amount[
 .donate-custom { display: flex; align-items: center; gap: var(--space-8); }
 .donate-custom input { flex: 1; }
 .donate-submit { width: 100%; }
+
+/* The chosen amount looks like a primary button: light fill, dark text. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .donate-amounts .donate-amount[data-on="true"] { background: var(--ink) !important; color: var(--on-ink) !important; border-color: var(--ink) !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .donate-amounts .donate-amount:not([data-on="true"]) { background: transparent !important; color: var(--ink) !important; }
+.donate-secure { margin-top: var(--space-12); font-size: var(--t-sm); max-width: 420px; }

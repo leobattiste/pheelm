@@ -15,18 +15,14 @@ export default async function DonatePage({ searchParams }: { searchParams: Promi
           <header className="page-head">
             <h1>Donate</h1>
             <p className="lead">
-              Pheelm is an independent platform dedicated to helping people discover films by Black directors
-              around the world. We believe their stories and contributions to cinema deserve greater recognition.
+              Pheelm is completely independent. We receive no outside funding, display no ads, and never sell your data.
             </p>
             <p className="lead">
-              We don&rsquo;t run ads, and your donations help us cover operating costs, improve the platform, and
-              keep Pheelm accessible to everyone. Every contribution, no matter the amount, helps us continue
-              building and growing.
+              Your contributions help us cover operating costs, maintain and improve the platform, expand our collection
+              of films and directors, and keep Pheelm free and accessible to everyone.
             </p>
           </header>
           <div className="muted info-note donate-notes">
-            <p>Payments are handled securely by Stripe. Pheelm never sees your card details.</p>
-            <p>Pheelm is not a tax-exempt charity, so donations are not tax-deductible.</p>
             <p>For a problem with a payment, <Link href="/contact">contact us</Link>.</p>
           </div>
         </div>
@@ -38,6 +34,7 @@ export default async function DonatePage({ searchParams }: { searchParams: Promi
             <p className="form-error" role="alert">Checkout couldn&rsquo;t open. Please try again.</p>
           )}
           <DonateForm />
+          <p className="muted donate-secure">Payments are handled securely by Stripe. We don&rsquo;t manage or see your card details.</p>
         </div>
       </div>
     </article>
