@@ -4023,3 +4023,7 @@ html:root:root:root:root:root:root:root:root:root:root .more-menu.is-corner > .m
 /* Film page title and director under the poster. */
 .film-title { font-size: var(--t-xl, 1.75rem); line-height: 1.15; letter-spacing: -0.02em; }
 .film-directed { margin-top: var(--space-4); color: var(--muted); }
+
+/* 30px between the header and the first thing on every page (heroes included). */
+html:root:root:root:root:root:root:root:root[data-chrome="app"] main { padding-top: 30px !important; }
+html:root:root:root:root:root:root:root:root[data-chrome="app"] .xhero { padding-top: 0 !important; }

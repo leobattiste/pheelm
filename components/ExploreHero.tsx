@@ -1,16 +1,13 @@
 import { filmPath } from "@/lib/film-links";
-import { srcSet, tintStyle, trailerEmbed } from "@/lib/format";
+import { srcSet, tintStyle } from "@/lib/format";
 import type { Film } from "@/lib/types";
 import { streamingService } from "@/lib/watch";
-import Icon from "./Icon";
-import TrailerButton from "./TrailerButton";
 import FilmLink from "./Transitions";
-import WatchlistButton from "./WatchlistButton";
 
 /**
  * The carousel at the top of Explore: tall poster cards that swipe sideways, the next ones peeking
  * at the edges. Each card fades into its poster's colour at the bottom, where the title logo,
- * where to stream it, the year and genre, and Watchlist and a trailer button sit. The poster opens the film.
+ * where to stream it, the year and genre, and the year and genre sit. The poster opens the film.
  */
 /* eslint-disable @next/next/no-img-element */
 export default function ExploreHero({ films }: { films: Film[] }) {
@@ -22,7 +19,6 @@ export default function ExploreHero({ films }: { films: Film[] }) {
           const s = streamingService(f.watch);
           const names = f.directors.map((d) => d.name);
           const href = filmPath(f.slug, names);
-          const embed = trailerEmbed(f.trailer_url);
           const still = f.logo_url ? f.stills?.[0] ?? f.backdrop_url ?? null : null;
           return (
             <li key={f.id} className="xhero-card" style={tintStyle(f.color)}>
@@ -40,17 +36,6 @@ export default function ExploreHero({ films }: { films: Film[] }) {
                   {s && <img className="xhero-service" src={s.logo} alt={s.name} title={s.name} />}
                   <span>{[f.year, f.genres[0]].filter(Boolean).join(" · ")}</span>
                 </p>
-                <div className="xhero-actions">
-                  <WatchlistButton filmId={f.id} filmTitle={f.title} />
-                  {embed ? (
-                    <TrailerButton embed={embed} title={f.title} className="round-button xhero-play" label="Play trailer" iconOnly />
-                  ) : (
-                    <a className="round-button xhero-play" aria-label="Find trailer on YouTube" title="Find trailer on YouTube" target="_blank" rel="noopener noreferrer"
-                      href={`https://www.youtube.com/results?search_query=${encodeURIComponent([f.title, f.year, ...names, "trailer"].join(" "))}`}>
-                      <Icon name="play" className="solid" />
-                    </a>
-                  )}
-                </div>
               </div>
             </li>
           );
