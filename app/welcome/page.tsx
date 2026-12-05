@@ -16,7 +16,7 @@ export const metadata: Metadata = privateMetadata("Welcome");
 export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const sp = await searchParams;
   const destination = safeInternalPath(sp.next);
-  const next = destination && !destination.startsWith("/welcome") ? destination : "/films";
+  const next = destination && !destination.startsWith("/welcome") ? destination : "/explore";
   const db = await getServerClient();
   if (!db) redirect(next);
   const user = await getViewer(db);

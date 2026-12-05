@@ -70,10 +70,10 @@ export async function proxy(request: NextRequest) {
   // then treated as signed out.
   const { data: claims } = await supabase.auth.getClaims();
   const user = claims?.claims?.sub ?? null;
-  // Home is for visitors: members start on Films.
+  // Home is for visitors: members start on Explore.
   if (home && user) {
     const to = request.nextUrl.clone();
-    to.pathname = "/films";
+    to.pathname = "/explore";
     to.search = "";
     const redirect = NextResponse.redirect(to);
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
