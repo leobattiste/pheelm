@@ -4075,3 +4075,6 @@ html:root:root:root:root:root:root:root:root:root:root:root:root .donate-amount[
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .donate-amounts .donate-amount[data-on="true"] { background: var(--ink) !important; color: var(--on-ink) !important; border-color: var(--ink) !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .donate-amounts .donate-amount:not([data-on="true"]) { background: transparent !important; color: var(--ink) !important; }
 .donate-secure { margin-top: var(--space-12); font-size: var(--t-sm); max-width: 420px; }
+
+/* The menu sheet has no outline. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog.menu-sheet { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
