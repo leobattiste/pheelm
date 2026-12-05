@@ -4078,3 +4078,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 
 /* The menu sheet has no outline. */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog.menu-sheet { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+
+/* Sheets, pop-ups, menus and toasts: solid site background, nothing showing through. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(dialog, .menu-sheet, .modal, .more-panel, .toast, .search-dialog, .catalog-suggestions, .popover, [popover]) { background: var(--bg) !important; background-image: none !important; opacity: 1; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .toast { width: min(560px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; }
