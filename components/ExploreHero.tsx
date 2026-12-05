@@ -6,7 +6,7 @@ import FilmLink from "./Transitions";
 /**
  * The carousel at the top of Explore: tall poster cards that swipe sideways, the next ones peeking
  * at the edges. Each card fades into its poster's colour at the bottom, where the title logo,
- * where to stream it, the year and genre, and the year and genre sit. The poster opens the film.
+ * the director, genre and year sit. The poster opens the film.
  */
 /* eslint-disable @next/next/no-img-element */
 export default function ExploreHero({ films }: { films: Film[] }) {
@@ -31,7 +31,7 @@ export default function ExploreHero({ films }: { films: Film[] }) {
                 {i === 0 && <span className="xhero-kicker">Movie of the week</span>}
                 {f.logo_url ? <img className="xhero-logo" src={f.logo_url} alt={f.title} /> : <h2 className="xhero-title">{f.title}</h2>}
                 <p className="xhero-meta">
-                  <span>{[f.year, f.genres[0]].filter(Boolean).join(" · ")}</span>
+                  <span>{[names.join(", "), f.genres[0], f.year].filter(Boolean).join(" · ")}</span>
                 </p>
               </div>
             </li>
