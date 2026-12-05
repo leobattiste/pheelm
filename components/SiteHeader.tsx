@@ -15,7 +15,7 @@ const EXPLORE: { href: string; label: string; icon: IconName } = { href: "/explo
 const MAIN: { href: string; label: string; icon: IconName }[] = [
   { href: "/films", label: "Films", icon: "film" },
   { href: "/watchlists", label: "Watchlists", icon: "stack" },
-  { href: "/directors", label: "Directors", icon: "users2" },
+  { href: "/directors", label: "Directors", icon: "usersRound" },
 ];
 
 export default function SiteHeader() {
@@ -26,6 +26,18 @@ export default function SiteHeader() {
   const current = (href: string) => (pathname === href || pathname.startsWith(href + "/") ? "page" : undefined);
 
   // Which kind of page this is (set before paint on the first load, then on every navigation).
+  // Menu icons draw at different widths inside their 24px box; line up their right edges.
+  useEffect(() => {
+    if (!open) return;
+    menu.current?.querySelectorAll<SVGSVGElement>(".menu-more svg").forEach((svg) => {
+      try {
+        const box = svg.getBBox();
+        const scale = svg.getBoundingClientRect().width / (svg.viewBox.baseVal?.width || 24);
+        svg.style.transform = `translateX(${((svg.viewBox.baseVal?.width || 24) - 1.5 - (box.x + box.width)) * scale}px)`;
+      } catch {}
+    });
+  }, [open]);
+
   useEffect(() => { document.documentElement.dataset.chrome = chromeFor(decodeURIComponent(pathname)); }, [pathname]);
 
   // Your profile link and the notification dot come from the account menu's lookup.

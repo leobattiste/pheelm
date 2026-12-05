@@ -4050,3 +4050,8 @@ html:root:root:root:root:root:root:root .fhero .xhero-info { inset: 100% 0 auto 
 html:root:root:root:root:root:root:root:root .film-heading { padding: 0 var(--gutter) var(--space-16); text-align: left; }
 html:root:root:root:root:root:root:root:root .film-heading .film-title { font-size: var(--t-3xl); font-weight: 700; text-align: left; }
 html:root:root:root:root:root:root:root:root .film-heading .film-directed { text-align: left; }
+
+/* The old menu bar's space at the bottom is gone: pages run to the bottom of the screen. */
+html:root:root:root:root:root:root:root:root[data-chrome="app"] body { padding-bottom: 0 !important; }
+/* The menu sheet has no outline anywhere. */
+html:root:root:root:root:root:root:root:root:root:root:root:root .menu-sheet { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
