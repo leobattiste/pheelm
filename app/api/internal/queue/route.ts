@@ -16,7 +16,7 @@ const json = (data: Record<string, unknown>, status = 200) =>
   NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
 /**
- * Adds the next 20 films from the queue and publishes them, oldest first. Films
+ * Adds the next 20 films from the queue and publishes them (or keeps them as drafts with ?publish=0), oldest first. Films
  * TMDB couldn't match keep their reason in the queue and aren't retried; fix or remove them in
  * Admin → Films → Add.
  */
@@ -26,6 +26,7 @@ export async function POST(request: NextRequest) {
   if (check !== "ok") return json({ error: "Not allowed.", reason: check }, 401);
   if (!db) return json({ error: "Supabase is not configured." }, 503);
   if (!tmdbEnabled) return json({ error: "TMDB_API_KEY is not set." }, 503);
+  const publish = request.nextUrl.searchParams.get("publish") !== "0";
   const limit = Math.min(20, Math.max(1, Number(request.nextUrl.searchParams.get("limit")) || 20));
   const { data: next, error } = await db.from("film_queue").select("id").is("last_error", null).order("created_at").limit(limit);
   if (error) return json({ error: error.message }, 500);
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
   const items = (claimed ?? []) as QueueItem[];
   const results: Awaited<ReturnType<typeof processQueue>> = [];
   // Five at a time keeps TMDB and Wikidata comfortable.
-  for (let i = 0; i < items.length; i += 5) results.push(...await processQueue(db, items.slice(i, i + 5), true, true));
+  for (let i = 0; i < items.length; i += 5) results.push(...await processQueue(db, items.slice(i, i + 5), publish, true));
   const added = results.filter((r) => r.status === "added").length;
   if (added) { queueCatalogSnapshot(); revalidatePath("/", "layout"); revalidateTag("search-public", "max"); }
   const { count } = await db.from("film_queue").select("*", { count: "exact", head: true }).is("last_error", null);
