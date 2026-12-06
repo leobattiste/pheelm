@@ -22,7 +22,7 @@ export function BackToTopButton() {
 /** A floating scroll control, hidden while the list's own bottom controls are visible. */
 export default function BackToTop() {
   const path = usePathname();
-  const movie = /^\/films\/[^/]+/.test(path);
+  const movie = /^\/films(\/|$)/.test(path);
   const [shownOn, setShownOn] = useState<string | null>(null);
 
   useEffect(() => {
