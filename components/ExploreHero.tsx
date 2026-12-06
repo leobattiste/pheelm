@@ -29,9 +29,10 @@ export default function ExploreHero({ films }: { films: Film[] }) {
               <FilmLink href={href} className="xhero-link"><span className="visually-hidden">{f.title}, {f.year}</span></FilmLink>
               <div className="xhero-info">
                 {i === 0 && <span className="xhero-kicker">Movie of the week</span>}
+                {names.length > 0 && <p className="xhero-director">{names.join(", ")}</p>}
                 {f.logo_url ? <img className="xhero-logo" src={f.logo_url} alt={f.title} /> : <h2 className="xhero-title">{f.title}</h2>}
                 <p className="xhero-meta">
-                  <span>{[names.join(", "), f.genres[0], f.year].filter(Boolean).join(" · ")}</span>
+                  <span>{[f.genres[0], f.year].filter(Boolean).join(" · ")}</span>
                 </p>
               </div>
             </li>
