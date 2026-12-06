@@ -28,7 +28,10 @@ export default async function ExplorePage() {
   return (
     <div className="explore">
       <h1 className="visually-hidden">Explore</h1>
-      <ExploreHero films={x.hero} />
+      {x.hero.length > 0 && <section className="row explore-week" aria-labelledby="week-h">
+        <div className="row-head"><div className="row-title"><h2 id="week-h">Films of the week</h2></div></div>
+        <ExploreHero films={x.hero} />
+      </section>}
 
       {x.recent.length > 0 && (
         <Row title="Recently added" href="/films?sort=added" chevron className="explore-row">
