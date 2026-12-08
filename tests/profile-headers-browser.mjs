@@ -23,6 +23,12 @@ try {
     assert.match(await page.locator('.film-profile-head .person-roles a').getAttribute('href'),/^\/directors\/mati-diop$/);
     const trailer=page.locator('.film-profile-actions [data-action="trailer"]');assert.match(await trailer.textContent(),/Trailer/);
     await page.locator('.film-profile-actions [data-action="watchlist"]').waitFor();const {a,w}=await page.locator('.film-profile-actions').evaluate(e=>({a:e.querySelector('[data-action="trailer"]').getBoundingClientRect().toJSON(),w:e.querySelector('[data-action="watchlist"]').getBoundingClientRect().toJSON()}));assert.ok(Math.abs(a.width-w.width)<1&&Math.abs(a.height-w.height)<1,'Trailer and Watchlist must share dimensions');
+    const watchlist=page.locator('#film-profile-actions [data-action="watchlist"]');
+    const outline=await watchlist.evaluate(el=>{const s=getComputedStyle(el);return {blur:s.backdropFilter||s.webkitBackdropFilter,shadow:s.boxShadow,border:s.borderBottomWidth};});
+    assert.equal(outline.blur,'none','film watchlist must not inherit the glass compositor');
+    assert.match(outline.shadow,/inset/,'watchlist must have a complete inset outline');
+    assert.equal(outline.border,'0px','native border must not compete with the inset outline');
+    assert.ok(Math.abs((await page.locator('.film-profile-actions .more-button').boundingBox()).height-w.height)<1,'More and Watchlist must share height');
     assert.equal(await page.locator('.film-profile-actions .more-panel').evaluate(e=>getComputedStyle(e).opacity),'0','closed menu must not paint over the buttons');
     const more=page.getByRole('button',{name:'More for Dahomey',exact:true});assert.equal(await more.evaluate(e=>getComputedStyle(e).borderTopWidth),'1px');await more.click();await page.locator('.film-actions .more-panel[data-open]').waitFor();assert.equal(await more.evaluate(e=>getComputedStyle(e).borderTopWidth),'1px');await page.keyboard.press('Escape');assert.equal(await more.getAttribute('aria-expanded'),'false');
     await page.locator('.film-profile-head h1').evaluate(el=>el.textContent='A Very Long Film Title With Many Words And AnUnbrokenWordThatMustWrapInsideItsColumn');
