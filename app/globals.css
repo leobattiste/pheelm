@@ -3736,7 +3736,7 @@ html:root:root:root:root:root :is(.button.ghost, .button.quiet, .chip, .round-bu
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
 html:root:root:root:root:root :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform):not(:where([aria-pressed="true"], [aria-selected="true"], .xhero-play)):hover { background-color: color-mix(in srgb, var(--ink) 22%, transparent); }
-html:root:root:root:root:root :is(.icon-button, .more-button, .tab-bar .tab, .segmented button, .theme-toggle button) { border: 0 !important; }
+html:root:root:root:root:root :is(.icon-button, .more-button, .tab-bar .tab, .segmented button, .theme-toggle button):not(.film-profile-actions .more-button) { border: 0 !important; }
 /* Inside a frosted layer the controls are a little fill only: the layer already blurs what's behind it. */
 html:root:root:root:root:root :is(.tab-bar, .film-bar, .more-panel, .menu-sheet, .modal, .search-dialog, .toast) :is(.button.ghost, .button.quiet, .chip, .round-button, .pill-button, .search-trigger, .link-chip, .watch-platform, .segmented, select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"])):not(:where([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], .button.primary)) {
   background-color: color-mix(in srgb, var(--ink) 10%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; border: 0 !important;
