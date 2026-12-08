@@ -2381,58 +2381,18 @@ body:has(dialog:modal) .floating-controls { visibility: hidden; }
   margin: var(--space-32) auto 0;
 }
 
-/* At the end of a list, leave exactly the shared 10px gap above navigation. */
-html[data-chrome="app"] body:has(.pagination-controls) {
-  padding-bottom: var(--floating-bottom);
-}
-
-/* Shared clearance for page ends and panels around the main navigation. */
-html[data-chrome="app"] body {
-  --above-bar-controls: 0px;
-  padding-bottom: var(--floating-bottom);
-}
-html[data-chrome="app"] body:is(:has(.floating-controls), :has(.pagination-controls)) {
-  --above-bar-controls: calc(var(--tab-h) + 10px);
-}
-html[data-chrome="app"] body:has(.floating-controls):not(:has(.pagination-controls)) {
-  padding-bottom: calc(var(--floating-bottom) + var(--above-bar-controls));
-}
+/* Fixed controls reserve their full height, bottom safe area and a 10px content gap. */
+html[data-chrome="app"] body { --above-bar-controls: calc(var(--tab-h) + 10px); }
 html[data-chrome="app"] .welcome-foot {
   bottom: calc(var(--floating-bottom) + var(--above-bar-controls));
 }
-
-/* Desktop: actions to the left, navigation in the middle, top control to the right.
-   Pagination remains at the end of the list; dialogs remain centered above navigation. */
-@media (min-width: 900px) {
-  html[data-chrome="app"] body:is(:has(.floating-controls), :has(.pagination-controls)) { --above-bar-controls: 0px; }
-  html[data-chrome="app"] .floating-controls {
-    bottom: var(--tab-gap);
-    height: var(--tab-h);
-    pointer-events: none;
-  }
-  html[data-chrome="app"] :is(.floating-controls, .pagination-controls) > .back-to-top {
-    position: absolute;
-    left: calc(100% + 10px);
-    right: auto;
-    bottom: 0;
-    pointer-events: auto;
-  }
-  html[data-chrome="app"] .floating-controls > .film-bar.film-bar,
-  html[data-chrome="app"] .pagination-controls > .button.more {
-    position: absolute;
-    left: auto;
-    right: calc(100% + 10px);
-    bottom: 0;
-    width: 180px;
-    pointer-events: auto;
-  }
-  html[data-chrome="app"] .pagination-controls {
-    position: relative;
-    height: var(--tab-h);
-  }
-  html[data-chrome="app"] body:has(.pagination-controls) {
-    padding-bottom: var(--tab-gap);
-  }
+.floating-controls { pointer-events: none; }
+.floating-controls > * { pointer-events: auto; }
+.pagination-controls.page-pagination {
+  width: var(--fbar-w);
+  max-width: 100%;
+  position: static;
+  height: auto;
 }
 
 /* Tabs remain horizontally scrollable without a visible scrollbar. */
@@ -2478,7 +2438,7 @@ html[data-chrome="app"] .welcome-foot {
   :root:root :is(.collection-tile):hover { background-color: var(--glass-hover); }
 }
 /* One-line controls match the main bar; paragraphs and panels grow naturally. */
-:root:root :is(.button, .chip, .search-trigger, .search-bar input, .search-field input, .field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="color"]):not([type="file"]), .field select, .search-input, .save-new input, .newsletter-row input, .invite-combo input):not(:where(.more-panel *, .film-bar *, .floating-controls *, .tab-bar *, .quick-save)) {
+:root:root :is(.button, .chip, .search-trigger, .search-bar input, .search-field input, .field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="color"]):not([type="file"]), .field select, .search-input, .save-new input, .newsletter-row input, .invite-combo input):not(:where(.more-panel *, .film-bar *, .floating-controls *, .page-pagination *, .tab-bar *, .quick-save)) {
   box-sizing: border-box;
   height: var(--bar-height);
 }
@@ -4003,9 +3963,9 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .composer :is(textarea, .composer-foot) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .composer .button:not(.ghost):disabled { opacity: 0.45; background: var(--ink) !important; color: var(--on-ink) !important; }
-/* Load more: the full width of the list; back-to-top floats where it always does. */
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .pagination-controls { display: block; width: 100%; height: auto; position: static; }
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .pagination-controls > .button.more { position: static; width: 100% !important; height: 52px; border-radius: 999px; }
+/* Non-page pagination (such as the admin) keeps its full-width Load more. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .pagination-controls:not(.page-pagination) { display: block; width: 100%; height: auto; position: static; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .pagination-controls:not(.page-pagination) > .button.more { position: static; width: 100% !important; height: 52px; border-radius: 999px; }
 /* Log out is red, text and icon. */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .menu-sheet .menu-logout, html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .menu-sheet .menu-logout .icon { color: var(--error) !important; }
 /* The menu is rounded on all four corners. */
@@ -4051,8 +4011,8 @@ html:root:root:root:root:root:root:root:root .film-heading { padding: 0 var(--gu
 html:root:root:root:root:root:root:root:root .film-heading .film-title { font-size: var(--t-3xl); font-weight: 700; text-align: left; }
 html:root:root:root:root:root:root:root:root .film-heading .film-directed { text-align: left; }
 
-/* The old menu bar's space at the bottom is gone: pages run to the bottom of the screen. */
-html:root:root:root:root:root:root:root:root[data-chrome="app"] body { padding-bottom: 0 !important; }
+/* Keep the final content above fixed actions, including the bottom safe area. */
+html:root:root:root:root:root:root:root:root[data-chrome="app"] body { padding-bottom: calc(var(--floating-bottom) + var(--above-bar-controls)) !important; }
 /* The menu sheet has no outline anywhere. */
 html:root:root:root:root:root:root:root:root:root:root:root:root .menu-sheet { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
 

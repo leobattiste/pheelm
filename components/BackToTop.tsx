@@ -19,16 +19,30 @@ export function BackToTopButton() {
   );
 }
 
-/** A floating scroll control, hidden while the list's own bottom controls are visible. */
+/** One aligned footer row, shared by every paginated page. */
+export function PaginationControls({ onLoadMore }: { onLoadMore: () => void }) {
+  return (
+    <div className="pagination-controls page-pagination">
+      <button type="button" className="button ghost more" onClick={onLoadMore}>Load more</button>
+      <BackToTopButton />
+    </div>
+  );
+}
+
+/** The floating control hands off to the same right-hand control in the list footer. */
 export default function BackToTop() {
   const path = usePathname();
-  const movie = /^\/films(\/|$)/.test(path);
+  const movie = path.startsWith("/films/");
   const [shownOn, setShownOn] = useState<string | null>(null);
 
   useEffect(() => {
     if (movie) return;
     const update = () => {
-      setShownOn(window.scrollY > 160 ? path : null);
+      const footerVisible = Array.from(document.querySelectorAll(".page-pagination > .back-to-top")).some(button => {
+        const rect = button.getBoundingClientRect();
+        return rect.width > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight;
+      });
+      setShownOn(window.scrollY > 160 && !footerVisible ? path : null);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });

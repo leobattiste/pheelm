@@ -1,6 +1,7 @@
 "use client";
 
 import { Children, useState, type ReactNode } from "react";
+import { PaginationControls } from "./BackToTop";
 import { PAGE_SIZE } from "@/lib/site";
 
 /**
@@ -14,9 +15,7 @@ export default function Paged({ className, children, size = PAGE_SIZE }: { class
     <>
       <ul className={className}>{items.slice(0, shown)}</ul>
       {shown < items.length && (
-        <div className="pagination-controls">
-          <button type="button" className="button ghost more" onClick={() => setShown((n) => n + size)}>Load more</button>
-        </div>
+        <PaginationControls onLoadMore={() => setShown((n) => n + size)} />
       )}
     </>
   );
