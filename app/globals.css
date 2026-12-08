@@ -844,16 +844,13 @@ main:has(.feature) { margin-top: calc(var(--header) * -1); }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); margin-bottom: var(--space-20); }
 .section-head h2 { margin: 0; }
 
-/* Film page, built like the Covvvvvers cover page ---------------------------------------
-   The page takes the film's colour (set inline from the poster). Poster on the left and
-   sticky on desktop; full width above everything on phones. */
+/* Film page: a profile header above its actions and details. */
 
 .film-page {
   display: grid;
-  /* The poster's column is as wide as the poster; the text takes all the rest. */
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(var(--space-32), 4vw, var(--space-64));
-  padding: clamp(var(--space-32), 4vw, var(--space-64)) var(--gutter) var(--space-96);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+  padding: 0 var(--gutter) var(--space-64);
   min-height: calc(100svh - var(--header));
   color: var(--ink);
 }
@@ -1009,16 +1006,16 @@ body:has(.film-page) .site-header { border-bottom-color: transparent; }
 .person-head h1 { font-size: var(--t-3xl); overflow-wrap: anywhere; }
 .person-sub { color: var(--muted); }
 /* Profile portraits keep TMDB's 2:3 shape, so nothing is cut off. */
-.person-head .portrait { width: 96px; height: 144px; aspect-ratio: 2 / 3; font-size: var(--t-xl); }
+.person-head .portrait, .film-profile-head > .poster { width: 96px; height: 144px; aspect-ratio: 2 / 3; font-size: var(--t-xl); }
 @media (min-width: 640px) {
   .person-head { gap: var(--space-24); padding: var(--space-24); }
-  .person-head .portrait { width: 140px; height: 210px; font-size: var(--t-2xl); }
+  .person-head .portrait, .film-profile-head > .poster { width: 140px; height: 210px; font-size: var(--t-2xl); }
 }
 .person-text { display: grid; gap: var(--space-16); align-content: start; }
 .bio { max-width: 64ch; font-size: var(--t-lg); line-height: 1.6; }
 @media (min-width: 900px) {
   .person-head { gap: var(--space-40); padding: var(--space-32); }
-  .person-head .portrait { width: 180px; height: 270px; }
+  .person-head .portrait, .film-profile-head > .poster { width: 180px; height: 270px; }
 }
 .filmography { display: grid; gap: 1px; overflow: hidden; border-radius: var(--r); background: var(--bg); }
 .filmography li { display: grid; grid-template-columns: 56px 1fr auto; gap: var(--space-16); align-items: baseline; padding: var(--space-16) var(--space-16); background: var(--surface); }
@@ -1609,6 +1606,7 @@ a.person-row-name:hover { text-decoration: underline; text-underline-offset: 0.2
 
 /* "⋯" menu of actions (profiles, collections) ------------------------------------------------ */
 .more-menu { position: relative; display: inline-block; }
+.more-button { display: inline-grid; place-items: center; width: var(--control-icon); height: var(--control-icon); flex: none; padding: 0; margin: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .more-button svg { fill: currentColor; stroke: none; }
 .more-panel {
   position: absolute; z-index: 30; top: calc(100% + 6px); left: 0;
@@ -1648,8 +1646,8 @@ a.person-row-name:hover { text-decoration: underline; text-underline-offset: 0.2
    the action panel stays above the tabs and cards that follow it. */
 .person-head:has(.more-panel[data-open]) { z-index: 6; }
 .person-head .more-menu.is-corner .more-button {
-  display: grid; place-items: center; width: 44px; height: 44px;
-  padding: 0; margin: -10px; border-radius: var(--pill);
+  display: grid; place-items: center; width: var(--control-icon); height: var(--control-icon);
+  padding: 0; margin: 0; border: 0; border-radius: 0;
 }
 .person-head .more-menu.is-corner .more-button svg { margin: 0; }
 .person-head .more-panel { max-width: calc(100vw - 2 * var(--gutter) - 2 * var(--head-pad)); min-width: min(220px, calc(100vw - 2 * var(--gutter) - 2 * var(--head-pad))); }
@@ -2935,7 +2933,7 @@ html:root:root:root[data-chrome="app"] body:has(dialog:modal)::after, :root:root
 :root:root .page-head { padding-top: var(--page-top); }
 :root:root .page-head.has-corner { --head-pad-top: var(--page-top); }
 :root:root .page > .person-head:first-child, :root:root .page > script:first-child + .person-head { margin-top: var(--page-top); }
-:root:root .film-page { padding-top: var(--page-top); }
+:root:root .film-page { padding-top: 0; }
 
 /* The menu bar and what floats above it are 14% narrower. */
 :root { --floating-width: calc(min(340px, calc(85vw - 1.7 * var(--gutter))) * 0.86); }
@@ -3242,14 +3240,6 @@ html:root:root:root:root [data-grid] :is(.film-card-title, .director-card-name, 
   letter-spacing: 0;
 }
 
-/* Film page: the ⋯ beside Watchlist is a secondary button like Watchlist, with the same border
-   and fill (other ⋯ controls stay borderless). */
-html:root:root:root:root:root:root .film-actions > .more-menu > :is(.round-button, .more-button) {
-  border: 1px solid var(--line) !important;
-  background: transparent !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
 /* Watchlist is see-through too, so the poster's colour shows behind it. Trailer stays solid. */
 html:root:root:root:root:root:root .film-actions > .pill-button:not(.primary) {
   background: transparent !important;
@@ -4049,3 +4039,11 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main:has(> .explore), html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main:has(.explore) { padding-top: 0 !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .explore-week .row-head { margin-bottom: var(--space-12); }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .explore > .explore-week { margin-top: 0 !important; padding-top: 0 !important; }
+
+/* Film headers share the director profile's poster/portrait and text columns. */
+.film-profile-head > .poster { min-width: 0; aspect-ratio: 2 / 3; align-self: start; }
+.film-profile-head .person-text { min-width: 0; overflow-wrap: anywhere; }
+.film-actions.film-profile-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-12); width: min(100%, 360px); margin-top: 0; }
+.film-profile-actions > .pill-button:not(.primary) { flex: 1; justify-content: center; min-width: 0; }
+.film-profile-actions > .more-menu { flex: none; align-items: center; }
+.film-profile-actions > .primary { flex: none; width: var(--control); padding: 0; }

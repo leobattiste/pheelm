@@ -11,7 +11,7 @@ import {
   LinkSquare02Icon, Login03Icon, Logout03Icon, Mail01Icon, Moon02Icon, Sun03Icon, Megaphone01Icon, InformationCircleIcon, MailSend01Icon, EllipsisIcon, Notification03Icon,
   PencilEdit02Icon, PinIcon, PlayIcon, Search01Icon, Settings02Icon, Share08Icon, ShuffleIcon, SparklesIcon,
   SquareLock02Icon, ThreadsIcon, Tick02Icon, TranslateIcon, UserAdd01Icon, UserGroupIcon, UserIcon, ViewIcon, ViewOffIcon,
-  UserCircleIcon, UserAccountIcon, UserMultiple02Icon, UserGroup02Icon,
+  UserCircleIcon, UserAccountIcon, UserMultipleIcon, UserGroup02Icon,
   Menu09Icon, Building04Icon, MoneyBag02Icon, ShieldUserIcon, Image03Icon,
 } from "@hugeicons/core-free-icons";
 
@@ -95,7 +95,7 @@ const ICONS = {
   image: Image03Icon,
   userCircle: UserCircleIcon,
   userAccount: UserAccountIcon,
-  userMultiple: UserMultiple02Icon,
+  userMultiple: UserMultipleIcon,
   users2: UserGroup02Icon,
   usersRound: UsersRoundIcon,
   moreCircle: EllipsisIcon,

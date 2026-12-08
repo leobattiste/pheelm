@@ -15,7 +15,7 @@ const EXPLORE: { href: string; label: string; icon: IconName } = { href: "/explo
 const MAIN: { href: string; label: string; icon: IconName }[] = [
   { href: "/films", label: "Films", icon: "film" },
   { href: "/watchlists", label: "Watchlists", icon: "stack" },
-  { href: "/directors", label: "Directors", icon: "usersRound" },
+  { href: "/directors", label: "Directors", icon: "userMultiple" },
 ];
 
 export default function SiteHeader() {

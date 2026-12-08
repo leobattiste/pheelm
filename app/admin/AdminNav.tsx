@@ -24,7 +24,7 @@ export const ADMIN_SECTIONS: Section[] = [
   { label: "Home", href: "/admin", icon: "dashboardSettings", routes: ["/admin/analytics"], group: "main", phone: true },
   { label: "Inbox", href: "/admin/inbox", icon: "mail", badges: ["inbox"], routes: [], group: "main", phone: true },
   { label: "Films", href: "/admin/films", icon: "film", badges: ["submissions"], routes: ["/admin/submissions", "/admin/quality", "/admin/automation", "/admin/editorial", "/admin/searches", "/admin/films/discover"], group: "catalog", phone: true },
-  { label: "Directors", href: "/admin/people", icon: "users", routes: [], group: "catalog", phone: true },
+  { label: "Directors", href: "/admin/people", icon: "userMultiple", routes: [], group: "catalog", phone: true },
   { label: "Watchlists", href: "/admin/community/watchlists", icon: "stack", badges: ["reports"], routes: ["/admin/community/comments"], group: "community" },
   { label: "Members", href: "/admin/members", icon: "user", routes: [], group: "community" },
   { label: "Settings", href: "/admin/settings", icon: "gear", routes: ["/admin/community/banned-words", "/admin/community/moderation", "/admin/activity"], group: "settings" },

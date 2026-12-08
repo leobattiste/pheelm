@@ -37,7 +37,7 @@ export default function MoreMenu({ label = "More actions", children, corner = fa
       <button
         ref={button}
         type="button"
-        className="round-button more-button"
+        className="more-button"
         aria-label={label}
         title={label}
         aria-expanded={open}
