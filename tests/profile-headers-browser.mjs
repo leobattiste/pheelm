@@ -24,9 +24,9 @@ try {
     await page.locator('.film-profile-head .person-roles').evaluate(el=>el.textContent='Directed by a director with a very long name, and another director');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'long film title overflows');
     await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await page.locator('.film-floating').waitFor();assert.equal(await page.locator('.film-floating .back-to-top').count(),1);
-    await page.goto(base+'/directors/ousmane-sembene');await page.locator('.person-head').waitFor();await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
-    const portrait=await page.locator('.person-head > .portrait').boundingBox();assert.equal(portrait.width,poster.width);assert.equal(portrait.height,poster.height);
-    const directorMenu=page.getByRole('button',{name:'Actions for Ousmane Sembène',exact:true});await bare(directorMenu);await directorMenu.click();await page.locator('.person-head .more-panel[data-open]').waitFor();await bare(directorMenu);await page.keyboard.press('Escape');assert.equal(await directorMenu.getAttribute('aria-expanded'),'false');
+    await page.goto(base+'/directors/ousmane-sembene');await page.locator('header.person-head').waitFor();await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+    const portrait=await page.locator('header.person-head > .portrait').boundingBox();assert.equal(portrait.width,poster.width);assert.equal(portrait.height,poster.height);
+    const directorMenu=page.getByRole('button',{name:'Actions for Ousmane Sembène',exact:true});await bare(directorMenu);await directorMenu.click();await page.locator('header.person-head .more-panel[data-open]').waitFor();await bare(directorMenu);await page.keyboard.press('Escape');assert.equal(await directorMenu.getAttribute('aria-expanded'),'false');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'director header overflows');
     if(width===390&&theme==='dark'){
       await page.getByRole('button',{name:'Open menu',exact:true}).click();
