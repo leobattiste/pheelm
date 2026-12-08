@@ -32,7 +32,7 @@ export async function ProfileFollowing({member,own,db}:ProfileProps) {
   const {data,error}=await db.from('follows').select('person_id').eq('user_id',member.id).order('created_at',{ascending:false});
   if(error)return <Unavailable section="Following"/>;
   const following=await getProfileDirectorCards((data??[]).map(row=>row.person_id));
-  return following.length?<Paged className="director-grid">{following.map(d=><DirectorCard key={d.id} director={d}/>)}</Paged>:<div className="empty-state"><Icon name="users2" className="empty-icon"/><p>Not following any directors yet.</p>{own&&<><p className="muted">Follow directors from their pages to hear when they have a new film.</p><Link className="button ghost small" href="/directors">Browse directors</Link></>}</div>;
+  return following.length?<Paged className="director-grid">{following.map(d=><DirectorCard key={d.id} director={d}/>)}</Paged>:<div className="empty-state"><Icon name="userMultiple" className="empty-icon"/><p>Not following any directors yet.</p>{own&&<><p className="muted">Follow directors from their pages to hear when they have a new film.</p><Link className="button ghost small" href="/directors">Browse directors</Link></>}</div>;
  }catch(error){console.error('Profile following failed to load.',error instanceof Error?error.message:'Unknown error');return <Unavailable section="Following"/>;}
 }
 
