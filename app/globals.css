@@ -2974,7 +2974,7 @@ html:root:root:root:root:root :is(.button:not(.ghost):not(.quiet):not(.link-butt
 }
 
 /* Film bar buttons and every ⋯ control: no border. */
-html:root:root:root:root :is(.film-bar :is(.button, .round-button, .pill-button, button), .more-menu > :is(.round-button, .more-button, button)) { border-color: transparent !important; }
+html:root:root:root:root :is(.film-bar :is(.button, .round-button, .pill-button, button), .more-menu > :is(.round-button, .more-button, button)):not(.film-profile-actions > .more-menu > .more-button) { border-color: transparent !important; }
 html:root:root:root:root .more-menu > :is(.round-button, .more-button) { background: transparent !important; }
 
 /* ⋯ menus and the menu sheet keep a 20px inner margin; their rows sit inside it. */
@@ -4047,5 +4047,10 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 
 .film-profile-actions > .more-menu { flex: none; align-items: center; }
 /* The two labelled actions share the available width; More keeps a full-height outline. */
-.film-profile-actions > :is(.primary, [data-action="watchlist"]) { width: 100%; min-width: 0; height: var(--control); padding: 0 8px; gap: 6px; justify-content: center; font-size: var(--t-sm); }
+.film-profile-actions > :is(.primary, [data-action="watchlist"]),
+.film-profile-actions > .more-menu > .more-button { box-sizing: border-box; height: var(--control); min-height: var(--control); max-height: var(--control); margin: 0; align-self: center; border-radius: var(--pill); }
+.film-profile-actions > :is(.primary, [data-action="watchlist"]) { width: 100%; min-width: 0; padding: 0 8px; gap: 6px; justify-content: center; font-size: var(--t-sm); }
+/* A complete, unclipped secondary outline, including on mobile Safari. */
+.film-profile-actions > [data-action="watchlist"]:not([aria-pressed="true"]) { border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.film-profile-actions > .more-menu { height: var(--control); width: var(--control); }
 .film-profile-actions > .more-menu > .more-button { width: var(--control); height: var(--control); padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; border-radius: var(--pill); }
