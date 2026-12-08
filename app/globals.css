@@ -4030,7 +4030,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog.menu-sheet { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
 
 /* Sheets, pop-ups, menus and toasts: solid site background, nothing showing through. */
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(dialog, .menu-sheet, .modal, .more-panel, .toast, .search-dialog, .catalog-suggestions, .popover, [popover]) { background: var(--bg) !important; background-image: none !important; opacity: 1; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(dialog, .menu-sheet, .modal, .more-panel, .toast, .search-dialog, .catalog-suggestions, .popover, [popover]) { background: var(--bg) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .toast { width: min(560px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; }
 .xhero-director { font-size: var(--t-sm); font-weight: 600; color: #fff; text-shadow: 0 1px 8px rgb(0 0 0 / 0.5); margin: 0; }
 html:root:root:root .xhero-director { font-weight: 400; }
@@ -4044,6 +4044,8 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 .film-profile-head > .poster { min-width: 0; aspect-ratio: 2 / 3; align-self: start; }
 .film-profile-head .person-text { min-width: 0; overflow-wrap: anywhere; }
 .film-actions.film-profile-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-12); width: min(100%, 360px); margin-top: 0; }
-.film-profile-actions > .pill-button:not(.primary) { flex: 1; justify-content: center; min-width: 0; }
+
 .film-profile-actions > .more-menu { flex: none; align-items: center; }
-.film-profile-actions > .primary { flex: none; width: var(--control); padding: 0; }
+/* The two labelled actions share the available width; More keeps a full-height outline. */
+.film-profile-actions > :is(.primary, [data-action="watchlist"]) { flex: 1 1 0; width: 0; min-width: 0; height: var(--control); padding: 0 8px; gap: 6px; justify-content: center; font-size: var(--t-sm); }
+.film-profile-actions > .more-menu > .more-button { width: var(--control); height: var(--control); padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; border-radius: var(--pill); }

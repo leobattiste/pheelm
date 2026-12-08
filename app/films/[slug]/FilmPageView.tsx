@@ -167,7 +167,7 @@ export async function FilmPageView({ params }: Params) {
         </header>
         <div className="film-actions film-profile-actions">
           {embed ? (
-            <TrailerButton embed={embed} title={film.title} className="button primary play" label="Play trailer" action="trailer" iconOnly />
+            <TrailerButton embed={embed} title={film.title} className="button primary play" label="Trailer" action="trailer" />
           ) : (
             <a
               className="button primary play"
@@ -178,7 +178,7 @@ export async function FilmPageView({ params }: Params) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Icon name="play" className="solid" />
+              <Icon name="play" className="solid" />Trailer
             </a>
           )}
           <WatchlistButton filmId={film.id} filmTitle={film.title} />
