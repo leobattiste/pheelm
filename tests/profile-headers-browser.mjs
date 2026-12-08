@@ -11,6 +11,8 @@ async function bare(button){
 try {
   for(const width of [320,390,768,1440])for(const theme of ['dark','light']){
     const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});page.on('pageerror',e=>errors.push(e.message));
+    // Keep external error-reporting traffic out of these UI checks.
+    await page.route(/https:\/\/[^/]+\.sentry\.io\//,route=>route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:'{}'}));
     await page.goto(base+'/films/dahomey');await page.locator('.film-profile-head').waitFor();
     await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;},theme);
     assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('.fhero').count(),0);
