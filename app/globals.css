@@ -4043,9 +4043,9 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 /* Film headers share the director profile's poster/portrait and text columns. */
 .film-profile-head > .poster { min-width: 0; aspect-ratio: 2 / 3; align-self: start; }
 .film-profile-head .person-text { min-width: 0; overflow-wrap: anywhere; }
-.film-actions.film-profile-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-12); width: min(100%, 360px); margin-top: 0; }
+.film-actions.film-profile-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) var(--control); align-items: center; gap: var(--space-12); width: min(100%, 360px); margin-top: 0; }
 
 .film-profile-actions > .more-menu { flex: none; align-items: center; }
 /* The two labelled actions share the available width; More keeps a full-height outline. */
-.film-profile-actions > :is(.primary, [data-action="watchlist"]) { flex: 1 1 0; width: 0; min-width: 0; height: var(--control); padding: 0 8px; gap: 6px; justify-content: center; font-size: var(--t-sm); }
+.film-profile-actions > :is(.primary, [data-action="watchlist"]) { width: 100%; min-width: 0; height: var(--control); padding: 0 8px; gap: 6px; justify-content: center; font-size: var(--t-sm); }
 .film-profile-actions > .more-menu > .more-button { width: var(--control); height: var(--control); padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; border-radius: var(--pill); }
