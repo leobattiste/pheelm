@@ -165,7 +165,7 @@ export async function FilmPageView({ params }: Params) {
             {film.directors.length > 0 && <p className="person-roles">Directed by {film.directors.map((director, i) => <span key={director.id}>{i > 0 && ", "}<Link href={`/${anyDirector.has(director.id) ? "directors" : "people"}/${director.slug}`}>{director.name}</Link></span>)}</p>}
           </div>
         </header>
-        <div className="film-actions film-profile-actions">
+        <div id="film-profile-actions" className="film-actions film-profile-actions">
           {embed ? (
             <TrailerButton embed={embed} title={film.title} className="button primary play" label="Trailer" action="trailer" />
           ) : (
