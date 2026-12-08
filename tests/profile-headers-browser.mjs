@@ -21,7 +21,10 @@ try {
     assert.ok(poster.x+poster.width<text.x,'poster must be left of title and director');assert.ok(Math.abs(poster.height/poster.width-1.5)<.01,'poster must keep its complete 2:3 frame');
     assert.match(await page.locator('.film-profile-head .person-roles').textContent(),/Directed by Mati Diop/);
     assert.match(await page.locator('.film-profile-head .person-roles a').getAttribute('href'),/^\/directors\/mati-diop$/);
-    const more=page.getByRole('button',{name:'More for Dahomey',exact:true});await bare(more);await more.click();await page.locator('.film-actions .more-panel[data-open]').waitFor();await bare(more);await page.keyboard.press('Escape');assert.equal(await more.getAttribute('aria-expanded'),'false');
+    const trailer=page.locator('.film-profile-actions [data-action="trailer"]');assert.match(await trailer.textContent(),/Trailer/);
+    await page.locator('.film-profile-actions [data-action="watchlist"]').waitFor();const {a,w}=await page.locator('.film-profile-actions').evaluate(e=>({a:e.querySelector('[data-action="trailer"]').getBoundingClientRect().toJSON(),w:e.querySelector('[data-action="watchlist"]').getBoundingClientRect().toJSON()}));assert.ok(Math.abs(a.width-w.width)<1&&Math.abs(a.height-w.height)<1,'Trailer and Watchlist must share dimensions');
+    assert.equal(await page.locator('.film-profile-actions .more-panel').evaluate(e=>getComputedStyle(e).opacity),'0','closed menu must not paint over the buttons');
+    const more=page.getByRole('button',{name:'More for Dahomey',exact:true});assert.equal(await more.evaluate(e=>getComputedStyle(e).borderTopWidth),'1px');await more.click();await page.locator('.film-actions .more-panel[data-open]').waitFor();assert.equal(await more.evaluate(e=>getComputedStyle(e).borderTopWidth),'1px');await page.keyboard.press('Escape');assert.equal(await more.getAttribute('aria-expanded'),'false');
     await page.locator('.film-profile-head h1').evaluate(el=>el.textContent='A Very Long Film Title With Many Words And AnUnbrokenWordThatMustWrapInsideItsColumn');
     await page.locator('.film-profile-head .person-roles').evaluate(el=>el.textContent='Directed by a director with a very long name, and another director');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'long film title overflows');
