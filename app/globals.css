@@ -4051,6 +4051,17 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 .film-profile-actions > .more-menu > .more-button { box-sizing: border-box; height: var(--control); min-height: var(--control); max-height: var(--control); margin: 0; align-self: center; border-radius: var(--pill); }
 .film-profile-actions > :is(.primary, [data-action="watchlist"]) { width: 100%; min-width: 0; padding: 0 8px; gap: 6px; justify-content: center; font-size: var(--t-sm); }
 /* A complete, unclipped secondary outline, including on mobile Safari. */
-.film-profile-actions > [data-action="watchlist"]:not([aria-pressed="true"]) { border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Keep the film-header watchlist out of the glass compositor. Its inset stroke
+   stays inside the button bounds, including at fractional Safari pixel sizes. */
+#film-profile-actions > [data-action="watchlist"]:not([aria-pressed="true"]) {
+  position: relative;
+  border: 0 !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  overflow: visible;
+}
+#film-profile-actions > [data-action="watchlist"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .film-profile-actions > .more-menu { height: var(--control); width: var(--control); }
 .film-profile-actions > .more-menu > .more-button { width: var(--control); height: var(--control); padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; border-radius: var(--pill); }
