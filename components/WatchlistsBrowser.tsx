@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import CollectionsToolbar, { type Feed } from "./CollectionsToolbar";
 import CommunityTile from "./CommunityTile";
-import { BackToTopButton } from "./BackToTop";
+import { PaginationControls } from "./BackToTop";
 import Icon from "./Icon";
 import { SORTS, shownFor, sortTiles, windowKey, type Sort, type WatchlistTile } from "@/lib/collection-sorts";
 import { getBrowserClient } from "@/lib/supabase/client";
@@ -73,10 +73,7 @@ export default function WatchlistsBrowser({ tiles }: { tiles: WatchlistTile[] })
         <>
           <ul className="collection-list">{list.slice(0, shown).map((c) => <CommunityTile key={c.id} c={c} filmCount={c.filmCount} />)}</ul>
           {shown < list.length && (
-            <div className="pagination-controls">
-              <button type="button" className="button ghost more" onClick={() => setWindow({ list: listKey, shown: shown + PAGE_SIZE })}>Load more</button>
-              <BackToTopButton />
-            </div>
+            <PaginationControls onLoadMore={() => setWindow({ list: listKey, shown: shown + PAGE_SIZE })} />
           )}
         </>
       ) : loadingFollowing ? (

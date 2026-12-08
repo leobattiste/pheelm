@@ -12,7 +12,7 @@ import { myIds } from '@/lib/my-rows';
 import { toast } from './Toast';
 import DirectorCard from './DirectorCard';
 import { FilmGrid } from './FilmCard';
-import { BackToTopButton } from './BackToTop';
+import { PaginationControls } from './BackToTop';
 import { countryName } from '@/lib/format';
 import { PAGE_SIZE } from '@/lib/site';
 import { buildFacets, cleanState, DIRECTOR_FILTERS, FILM_FILTERS, filterLabel, indexEntries, interpretQuery, matchesFilters, relevance, searchEntries, spellingCorrection, SORTS, stateQuery, TYPE_LABELS, unpack, type PackedEntry, type SearchEntry, type SearchKey, type SearchMode, type SearchState } from '@/lib/catalog-search';
@@ -256,7 +256,7 @@ function Browser({ entries: packed, mode, afterSearch }: {
   {boundsInvalid && <p className="notice error" role="alert">The minimum must be no greater than the maximum.</p>}
   {results.length ? <>
    {mode === 'films' ? <FilmGrid films={results.slice(0, shown).flatMap(e => e.film ? [e.film] : [])} priority={6}/> : <ul className="director-grid">{results.slice(0, shown).map(e => e.director && <DirectorCard key={e.id} director={e.director}/>)}</ul>}
-   {shown < results.length && <div className="pagination-controls"><button type="button" className="button ghost more" onClick={() => setShown(n => n + PAGE)}>Load more</button><BackToTopButton /></div>}
+   {shown < results.length && <PaginationControls onLoadMore={() => setShown(n => n + PAGE)} />}
   </> : <div className="empty-state"><Icon name="search" className="empty-icon"/><p>No {mode} match your search.</p><p className="muted">{relaxed ? 'Your search has ' + relaxed + ' matches without these filters.' : 'Check the spelling, try another name or remove a filter.'}</p>{active.length > 0 && <button type="button" className="button ghost" onClick={clearFilters}>Search without filters</button>}<button type="button" className="button ghost" onClick={() => commit({})}>Clear search and filters</button>{mode === 'films' && <Link href="/submit">Suggest a missing film</Link>}</div>}
   <dialog ref={modal} id={inputId+'-dialog'} className="modal catalog-filter-dialog" onClose={() => setFiltersOpen(false)} aria-labelledby={inputId + '-title'} onClick={e => { if (e.target === modal.current)
         modal.current?.close(); }}>
