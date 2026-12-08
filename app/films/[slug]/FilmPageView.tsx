@@ -167,10 +167,10 @@ export async function FilmPageView({ params }: Params) {
         </header>
         <div className="film-actions film-profile-actions">
           {embed ? (
-            <TrailerButton embed={embed} title={film.title} className="button primary" label="Play trailer" action="trailer" iconOnly />
+            <TrailerButton embed={embed} title={film.title} className="button primary play" label="Play trailer" action="trailer" iconOnly />
           ) : (
             <a
-              className="button primary"
+              className="button primary play"
               data-action="trailer"
               aria-label="Find trailer on YouTube"
               title="Find trailer on YouTube"
