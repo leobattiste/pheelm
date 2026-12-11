@@ -50,8 +50,10 @@
   /* One 18px corner size for surfaces and details; pills and circles keep their shape. */
   --r-thumb: 18px;
   /* Shared media proportions: 6px at 40px wide, capped at 18px. */
-  --r-media: min(18px, 15%) / min(18px, 10%);
-  --r-square-media: min(18px, 15%);
+  /* Posters and cards round in proportion to their size: 6% of the width (12px at 200px wide).
+     2:3 frames need 4% of the height for the same curve. */
+  --r-media: 6% / 4%;
+  --r-square-media: 6%;
   --r-sm: 18px;
   --r: 18px;
   --pill: 999px;
@@ -3017,7 +3019,7 @@ html:root:root:root[data-chrome="app"] body:has(dialog:modal)::after, :root:root
 :root:root:root:root .cast :is(a, button) { background-color: var(--bg); border: 1px solid var(--line); }
 
 /* Small pictures (crew photos, comment avatars, thumbnails) are 2px rounder; large ones keep their corners. */
-:root { --r-media: min(18px, calc(15% + 2px)) / min(18px, calc(10% + 2px)); --r-square-media: min(18px, calc(15% + 2px)); }
+:root { --r-media: 6% / 4%; --r-square-media: 6%; }
 html:root:root:root:root :is(dialog, .menu-sheet, .more-panel) select:not(.x):not(.y) { border-color: transparent !important; background-color: transparent !important; padding-left: 0; }
 /* The close cross shows no ring when a sheet opens (it gets focus automatically). */
 :root:root:root:root :is(dialog, .menu-sheet) :is(.icon-button[aria-label^="Close"], .search-close, .trailer-close):focus:not(:hover) { outline: none !important; }
