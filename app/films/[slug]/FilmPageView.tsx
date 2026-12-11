@@ -173,12 +173,10 @@ export async function FilmPageView({ params }: Params) {
           <Poster title={film.title} year={film.year} directors={directorNames} src={film.poster_url} sizes="(min-width: 900px) 180px, (min-width: 640px) 140px, 96px" priority hero />
           <div className="person-text">
             <h1 id="film-title">{film.title}</h1>
-            {film.directors.length > 0 && <p className="person-roles">Directed by {film.directors.map((director, i) => <span key={director.id}>{i > 0 && ", "}<Link href={`/${anyDirector.has(director.id) ? "directors" : "people"}/${director.slug}`}>{director.name}</Link></span>)}</p>}
+            {film.directors.length > 0 && <p className="person-roles"><span className="visually-hidden">Directed by </span>{film.directors.map((director, i) => <span key={director.id}>{i > 0 && ", "}<Link href={`/${anyDirector.has(director.id) ? "directors" : "people"}/${director.slug}`}>{director.name}</Link></span>)}</p>}
             <ul className="film-meta" aria-label="At a glance">
               <li><Link href={`/films?decade=${decade * 10}s`}>{film.year}</Link></li>
               {runtime && <li>{runtime}</li>}
-              {film.certification && <li className="film-cert">{film.certification}</li>}
-              {film.genres.slice(0, 3).map((g) => <li key={g} className="film-genre"><Link href={`/films?genre=${encodeURIComponent(g)}`}>{g}</Link></li>)}
             </ul>
           </div>
         </header>
