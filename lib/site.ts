@@ -27,13 +27,6 @@ export const PAGE_COPY = {
  * here. Anything left empty is simply not shown.
  */
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";
-/**
- * Donations: PayPal's hosted Donate button on the Donate page (made in PayPal → Pay with PayPal buttons).
- * The client id is public by design. Empty button id: the Donate page says donations open soon.
- */
-export const PAYPAL_BUTTON_ID = process.env.NEXT_PUBLIC_PAYPAL_BUTTON_ID ?? "CDST4QBEP4AYA";
-/** PayPal's page where donors see or cancel a monthly gift. */
-export const DONATION_PORTAL_URL = process.env.NEXT_PUBLIC_DONATION_PORTAL_URL || "https://www.paypal.com/myaccount/autopay/";
 export const INSTAGRAM_URL = process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "";
 export const THREADS_URL = process.env.NEXT_PUBLIC_THREADS_URL ?? "";
 

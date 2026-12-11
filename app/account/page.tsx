@@ -2,7 +2,6 @@ import { privateMetadata } from "@/lib/seo";
 import { canUseUnlimitedBio } from "@/lib/profile-bio";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DONATION_PORTAL_URL } from "@/lib/site";
 import { redirect } from "next/navigation";
 import GridToggle from "@/components/GridToggle";
 import ReplayTour from "./ReplayTour";
@@ -107,10 +106,10 @@ export default async function AccountPage() {
           </section>
           <section className="account-section" aria-labelledby="donations-h">
             <h2 id="donations-h">Donations</h2>
-            <p className="muted">Donations go through PayPal. See your receipts, or change or cancel a monthly gift, in your PayPal account.</p>
+            <p className="muted">Donations are one-time payments through Stripe, which emails you a receipt. For a problem with a payment, contact us.</p>
             <div className="actions">
-              <a className="button" href={DONATION_PORTAL_URL}>Manage in PayPal</a>
-              <Link className="button ghost" href="/donate">Donate</Link>
+              <Link className="button" href="/donate">Donate</Link>
+              <Link className="button ghost" href="/contact">Contact us</Link>
             </div>
           </section>
         </div>
