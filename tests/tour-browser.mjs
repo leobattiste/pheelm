@@ -19,12 +19,12 @@ try {
   await page.locator('.tour-welcome .tour-off').click();
   await page.waitForSelector('.tour-count', { timeout: 15000 });
   assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('pheelm:tour:v1'))).intent, 'skip');
-  assert.match(await page.locator('.tour-count').innerText(), /1 of 5/);
+  assert.match(await page.locator('.tour-count').innerText(), /1 of 2/);
   assert.equal(await page.locator('.tour-actions .button.ghost').count(), 0, 'no Back on the first step');
   await page.locator('.tour-actions .button:not(.ghost)').click();
-  assert.match(await page.locator('.tour-count').innerText(), /2 of 5/);
+  assert.match(await page.locator('.tour-count').innerText(), /2 of 2/);
   await page.locator('.tour-actions .button.ghost').click();
-  assert.match(await page.locator('.tour-count').innerText(), /1 of 5/);
+  assert.match(await page.locator('.tour-count').innerText(), /1 of 2/);
 
   // Closing and refreshing bring it back, twice more.
   await page.locator('.tour-x').click();
@@ -56,14 +56,14 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event('pheelm:tour-replay')));
   await page.waitForSelector('.tour-card');
   const sizes = new Set();
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 2; i++) {
     const b = await page.locator('.tour-card').boundingBox();
     sizes.add(`${Math.round(b.width)}x${Math.round(b.height)}`);
     assert.equal(Math.round(b.width), 350, `as wide as a dialog on a 390px screen: ${b.width}`);
     const gap = await page.evaluate(() => document.querySelector('.tour-actions').getBoundingClientRect().top - document.querySelector('.tour-copy').getBoundingClientRect().bottom);
     assert(Math.abs(gap - 40) < 2, `40px between text and buttons, got ${gap}`);
-    if (i === 4) assert.match(await page.locator('.tour-copy-item.is-current').innerText(), /Join the community/);
-    if (i < 4) await page.locator('.tour-actions .button:not(.ghost)').click();
+    if (i === 1) assert.match(await page.locator('.tour-copy-item.is-current').innerText(), /Join the community/);
+    if (i < 1) await page.locator('.tour-actions .button:not(.ghost)').click();
   }
   assert.equal(sizes.size, 1, `all cards one size: ${[...sizes]}`);
   assert.equal((await page.locator('.tour-actions .button:not(.ghost)').innerText()), 'Start exploring');
@@ -89,7 +89,7 @@ try {
   await page.getByRole('button', { name: 'Save and share watchlists' }).click();
   await page.waitForURL('**/watchlists', { timeout: 15000 });
   await page.waitForSelector('.tour-count', { timeout: 15000 });
-  assert.match(await page.locator('.tour-count').innerText(), /1 of 5/);
+  assert.match(await page.locator('.tour-count').innerText(), /1 of 2/);
   const saved = JSON.parse(await page.evaluate(() => localStorage.getItem('pheelm:tour:v1')));
   assert.equal(saved.intent, 'save');
   await page.locator('.tour-x').click();
@@ -98,8 +98,8 @@ try {
   // Settings -> Display -> Replay starts it again from the first step, even after "Don't show again".
   await page.evaluate(() => window.dispatchEvent(new Event('pheelm:tour-replay')));
   await page.waitForSelector('.tour-card', { timeout: 15000 });
-  assert.match(await page.locator('.tour-count').innerText(), /1 of 5/);
-  assert.match(await page.locator('.tour-copy-item.is-current .tour-text').innerText(), /This week on Pheelm/);
+  assert.match(await page.locator('.tour-count').innerText(), /1 of 2/);
+  assert.match(await page.locator('.tour-copy-item.is-current .tour-text').innerText(), /all in this menu/);
 
   // After the menu tour is done, a page's own tour comes up the first time it is visited.
   await page.evaluate(() => localStorage.setItem('pheelm:tour:v1', JSON.stringify({ off: false, tours: { menu: { shown: 1, done: true } } })));

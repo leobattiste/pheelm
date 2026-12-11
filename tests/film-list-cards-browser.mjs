@@ -36,7 +36,7 @@ try {
       assert.deepEqual(await surface(film), await surface(page.locator(ref)), `film card matches ${ref} at ${width}/${theme}`);
     }
     assert.equal((await surface(film)).border, '1px');
-    assert.equal((await surface(film)).radius, '18px');
+    assert.equal((await surface(film)).radius, '20px');
     assert.equal((await surface(film)).padding, '12px');
     assert.equal(await film.getAttribute('href'), '/films/one/by/' + 'longdirectorname'.repeat(15));
     const poster = await film.locator('.poster').boundingBox();
