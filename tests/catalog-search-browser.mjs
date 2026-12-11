@@ -38,31 +38,29 @@ try{
  assert.equal(await page.locator('.catalog-browser > .feed-tabs').count(),0,'the feed buttons should not sit under the search bar');
  await page.getByRole('button',{name:'Filters',exact:true}).click();
  const dirModal=page.getByRole('dialog',{name:'Filters',exact:true});
- for(const name of ['All','Featured','Following'])assert.equal(await dirModal.getByRole('group',{name:'Show'}).getByRole('button',{name,exact:true}).count(),1,name+' missing from Filters');
- await dirModal.getByRole('group',{name:'Show'}).getByRole('button',{name:'Featured',exact:true}).click();await until(()=>new URL(page.url()).searchParams.get('feed')==='featured','Directors feed did not update');
- assert.equal(await dirModal.getByRole('button',{name:'Featured',exact:true}).getAttribute('aria-pressed'),'true');
- for(const label of ['Sort by','Country','Decade','Type','Films in the directory'])assert.equal(await dirModal.getByLabel(label,{exact:true}).count(),1,label+' missing');
+ // Show is All or Following; Featured was removed.
+ for(const name of ['All','Following'])assert.equal(await dirModal.getByRole('group',{name:'Show'}).getByRole('button',{name,exact:true}).count(),1,name+' missing from Filters');
+ assert.equal(await dirModal.getByRole('group',{name:'Show'}).getByRole('button',{name:'Featured',exact:true}).count(),0,'Featured should be gone');
+ assert.equal(await dirModal.getByRole('button',{name:'All',exact:true}).getAttribute('aria-pressed'),'true');
+ for(const label of ['Sort by','Country','Decade','Type'])assert.equal(await dirModal.getByLabel(label,{exact:true}).count(),1,label+' missing');
+ assert.equal(await dirModal.getByLabel('Films in the directory',{exact:true}).count(),0,'the film-count filter should be gone');
  await dirModal.getByLabel('Country',{exact:true}).selectOption('US');await until(()=>new URL(page.url()).searchParams.get('country')==='US','Directors country did not update');
- assert.equal(new URL(page.url()).searchParams.get('feed'),'featured');
  await dirModal.getByLabel('Sort by',{exact:true}).selectOption('az');await until(()=>new URL(page.url()).searchParams.get('sort')==='az','Directors sort did not update');
  await dirModal.getByRole('button',{name:'Close filters'}).click();
- // The chosen feed shows as a removable chip beside the other filters, and the button counts it.
- await page.getByRole('button',{name:'Remove Featured',exact:true}).waitFor();
- assert.equal(await page.locator('.filter-button .badge').textContent(),'2');
- assert.equal(await page.locator('.director-card .portrait').first().evaluate(e=>getComputedStyle(e).borderRadius),'8px');
+ // The country shows as a removable chip, and the button counts it.
+ await page.getByRole('button',{name:'Remove United States',exact:true}).waitFor();
+ assert.equal(await page.locator('.filter-button .badge').textContent(),'1');
+ // Small portraits round in proportion to their size, never under 4px.
+ assert.equal(await page.locator('.director-card .portrait').first().evaluate(e=>getComputedStyle(e).borderTopLeftRadius),'max(4px, 6%) max(4px, 4%)');
+ // Old links to the Featured feed show everyone.
+ await page.goto(BASE+'/directors?feed=featured');await page.locator('.director-grid .director-card').first().waitFor();
+ assert.equal(await page.getByRole('button',{name:'Remove Featured',exact:true}).count(),0,'old Featured links should fall back to All');
  await page.setViewportSize({width:1440,height:1000});await page.goto(BASE+'/films');await page.locator('.catalog-browser').waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
  await page.setViewportSize({width:390,height:844});await page.goto(BASE+'/watchlists?feed=featured');
  await page.getByRole('heading',{name:'Watchlists',exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Following',exact:true}).locator('svg').count(),0);
- await page.locator('.collections-toolbar .filter-button').click();
- const sortModal=page.getByRole('dialog',{name:'Sort by',exact:true});
- for(const button of await sortModal.locator('.chip-row button').all()){
-  const selected=await button.getAttribute('aria-pressed')==='true';
-  const style=await button.evaluate(e=>({background:getComputedStyle(e).backgroundColor,blur:getComputedStyle(e).backdropFilter}));
-  if(selected){assert.notEqual(style.background,'rgba(0, 0, 0, 0)');assert.equal(style.blur,'none');}
-  else{assert.equal(style.blur,'none');}
- }
- await sortModal.getByRole('button',{name:'New',exact:true}).click();
+ // Sort is the browser's own dropdown, laid over the sort button.
+ await page.getByLabel('Sort watchlists',{exact:true}).selectOption('new');
  await until(()=>new URL(page.url()).searchParams.get('sort')==='new','Watchlists sort did not update');
  assert.equal(new URL(page.url()).searchParams.get('feed'),'featured');
  const legacy=await page.request.get(BASE+'/collections?feed=featured&sort=new',{maxRedirects:0});

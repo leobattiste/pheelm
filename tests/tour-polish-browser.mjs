@@ -23,22 +23,16 @@ try {
   await page.waitForSelector('.tour-welcome', { timeout: 5000 });
   await page.locator('.tour-welcome .tour-off').click();
   await page.waitForSelector('.tour-count');
-  assert.match(await page.locator('.tour-count').innerText(), /1 of 5/);
-  assert.match(await page.locator('.tour [role=status]').textContent(), /Step 1 of 5/, 'announced for screen readers');
+  assert.match(await page.locator('.tour-count').innerText(), /1 of 2/);
+  assert.match(await page.locator('.tour [role=status]').textContent(), /Step 1 of 2/, 'announced for screen readers');
 
   // Arrow keys step through; Tab stays inside the card.
   await page.keyboard.press('ArrowRight');
-  assert.match(await page.locator('.tour-count').innerText(), /2 of 5/);
+  assert.match(await page.locator('.tour-count').innerText(), /2 of 2/);
   await page.keyboard.press('ArrowLeft');
-  assert.match(await page.locator('.tour-count').innerText(), /1 of 5/);
+  assert.match(await page.locator('.tour-count').innerText(), /1 of 2/);
   for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => !!document.activeElement?.closest('.tour-card')), true, 'focus stays in the card');
-
-  // Tapping the highlighted menu item goes to the next step and does not leave the page.
-  const url = page.url();
-  await page.locator('.tab-bar [aria-label^="Explore"]').first().click();
-  assert.match(await page.locator('.tour-count').innerText(), /2 of 5/);
-  assert.equal(page.url(), url, 'still on the same page');
 
   // A swipe left goes forward, a swipe right goes back.
   const swipe = async (dx) => page.locator('.tour-card').evaluate((el, d) => {
@@ -46,9 +40,9 @@ try {
     mk('touchstart', 200); mk('touchend', 200 + d);
   }, dx);
   await swipe(-120);
-  assert.match(await page.locator('.tour-count').innerText(), /3 of 5/);
+  assert.match(await page.locator('.tour-count').innerText(), /2 of 2/);
   await swipe(120);
-  assert.match(await page.locator('.tour-count').innerText(), /2 of 5/);
+  assert.match(await page.locator('.tour-count').innerText(), /1 of 2/);
 
   // Only totals leave the browser: a tour, a step number and what happened. (Without a database
   // configured, as in the site's own checks, nothing is sent at all.)
