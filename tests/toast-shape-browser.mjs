@@ -19,14 +19,12 @@ try {
   assert(!one.multi && one.radius > 100, `one line is a pill ${JSON.stringify(one)}`);
   await show('This watchlist was saved, and everyone who follows it will see the films you added in their feed tomorrow.');
   const many = await radius();
-  assert(many.multi && many.radius === 18, `wrapped text gets card corners ${JSON.stringify(many)}`);
+  assert(many.multi && many.radius === 20, `wrapped text gets card corners ${JSON.stringify(many)}`);
 
-  // Explore, Films, Watchlists, Directors and ⋯; your profile and Sign in live in ⋯.
-  assert.equal(await page.locator('.tab-bar .tab[aria-label=Explore]').getAttribute('href'), '/explore');
-  assert.equal(await page.locator('.tab-bar .tab[aria-label=Profile]:visible').count(),0);
-  assert.equal(await page.locator('.tab-bar .tab:visible').count(), 5, 'five tabs');
-  await page.locator('.tab-bar button.tab').click();
+  // The header menu lists Explore, Films, Watchlists and Directors; signed out, it offers Sign in.
+  await page.getByRole('button', { name: 'Open menu', exact: true }).click();
   await page.waitForSelector('.menu-sheet[open]');
+  for (const href of ['/explore', '/films', '/watchlists', '/directors']) assert.equal(await page.locator(`.menu-sheet .menu-sections a[href="${href}"]`).count(), 1, `menu links to ${href}`);
   const items = await page.locator('.menu-sheet .menu-account').innerText();
   assert(items.includes('Sign in') && !/early access/i.test(items), `menu offers only Sign in: ${items}`);
   console.log('PASS: one-line toasts are pills, wrapped toasts get card corners; signed out, the menu offers only Sign in.');

@@ -28,7 +28,7 @@ await check("home shows the hero, the four feature sections and the questions", 
   expect(res?.ok(), `status ${res?.status()}`);
   expect(await page.isVisible("h1"), "no heading");
   expect((await page.$$(".hf-card")).length === 4, "expected four parts of Pheelm");
-  expect((await page.$$(".hf-item")).length === 12, "expected three features for each part");
+  expect((await page.$$(".hf-card .hf-panel-intro")).length === 4, "expected a short description for each part");
   expect((await page.$$(".hf a")).length === 0, "the feature section should not link anywhere");
   expect((await page.$$(".hf-card h3")).length === 4 && (await page.$$(".hf-card h3")).length === 4, "every part shows at once, no tabs");
   expect((await page.$$(".hf [role=tab], .hf-tab")).length === 0, "the feature section has no tabs");
@@ -57,10 +57,10 @@ await check("a film page opens with its title and menu", async () => {
   const href = await page.$eval(".film-grid a[href^='/films/']", (a) => a.getAttribute("href"));
   const res = await page.goto(BASE + href, { waitUntil: "networkidle" });
   expect(res?.ok(), `status ${res?.status()}`);
-  // The title shows in the breadcrumb; the h1 carries it for screen readers and search.
+  // The title is the h1 in the film's header (the breadcrumb is only in the page's structured data).
   const heading = (await page.textContent("h1#film-title"))?.trim();
   expect(heading, "no title heading");
-  expect((await page.textContent(".crumbs [aria-current=page]"))?.trim() === heading, "breadcrumb doesn't show the title");
+  expect(await page.isVisible(".film-profile-head h1#film-title"), "the title isn't in the film header");
   await page.click(".film-actions .more-button");
   await page.waitForSelector(".film-actions .more-panel[data-open] >> text=Give feedback", { timeout: 3000 });
 });
