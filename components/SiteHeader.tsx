@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { INSTAGRAM_URL, SITE_NAME, THREADS_URL, WORDMARK } from "@/lib/site";
 import AccountMenu from "./AccountMenu";
 import NavProgressLine from "./NavProgressLine";
+import { MEMBERS_ONLY_SITE } from "@/lib/launch";
 import { chromeFor } from "@/lib/chrome";
 import FeedbackLink from "./FeedbackLink";
 import Icon, { type IconName } from "./Icon";
@@ -78,7 +79,7 @@ export default function SiteHeader() {
     <header className="site-header">
       <Link href="/" className="wordmark wordmark-type" aria-label={`${SITE_NAME}, home`}>{WORDMARK}</Link>
       <NavProgressLine top />
-      {/* Visitors: Sign in. Members: profile, notifications. Everyone: the menu. Which set shows is decided before paint (data-auth). */}
+      {/* Visitors: Sign in. Members: profile, notifications. The menu: everyone, or only members during early access. Which set shows is decided before paint (data-auth). */}
       <div className="header-tools">
         {/* eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a fallback when the sign-in sheet can't open; a full load is fine. */}
         <button type="button" className="header-signin visitor-only" onClick={(e) => { if (!openSignIn("signin")) location.href = "/login"; (e.currentTarget as HTMLButtonElement).blur(); }}>
@@ -89,7 +90,7 @@ export default function SiteHeader() {
           <Icon name="bell" />
           {!!me?.unread && <span className="hbtn-dot" aria-hidden="true" />}
         </Link>
-        <button type="button" className="hbtn menu-button" data-open={open || undefined} aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"} onClick={toggle}>
+        <button type="button" className={`hbtn menu-button${MEMBERS_ONLY_SITE ? " member-only" : ""}`} data-open={open || undefined} aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"} onClick={toggle}>
           <Icon name="menu" />
         </button>
       </div>
