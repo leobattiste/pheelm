@@ -3296,9 +3296,6 @@ html:root:root:root:root:root:root:root:root:root:root .option-dots > button:foc
 
 /* In the menu, above Log out: one row each, the label on the left and the buttons on the right. */
 .menu-view-settings { gap: var(--space-12); }
-/* Menu Grid row: unpicked icons sit centred in their spots, except the last, which lines up with
-   the row's right edge (where the divider lines end). */
-html:root:root:root:root:root:root:root:root:root:root .menu-setting .grid-toggle > button:last-child:not([aria-checked="true"]) { justify-items: end; place-items: center end; }
 .menu-setting { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); font-size: var(--t-md); color: var(--text); }
 
 /* Names of films, people and watchlists read like paragraph text: 16px, regular weight, in ink
@@ -4141,3 +4138,8 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 #film-profile-actions > [data-action="watchlist"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .film-profile-actions > .more-menu { height: var(--control); width: var(--control); }
 .film-profile-actions > .more-menu > .more-button { width: var(--control); height: var(--control); padding: 0; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; border-radius: var(--pill); }
+
+/* Unpicked choices in the menu Grid row and the Directors "Show" filter get a hairline outline. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.option-dots > button, .feed-choice .filter-choices > button):not([aria-checked="true"]):not([aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1px var(--line-strong) !important;
+}
