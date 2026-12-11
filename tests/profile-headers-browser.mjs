@@ -24,7 +24,8 @@ try {
     const trailer=page.locator('.film-profile-actions [data-action="trailer"]');assert.match(await trailer.textContent(),/Trailer/);
     await page.locator('.film-profile-actions [data-action="watchlist"]').waitFor();const {a,w}=await page.locator('.film-profile-actions').evaluate(e=>({a:e.querySelector('[data-action="trailer"]').getBoundingClientRect().toJSON(),w:e.querySelector('[data-action="watchlist"]').getBoundingClientRect().toJSON()}));assert.ok(Math.abs(a.width-w.width)<1&&Math.abs(a.height-w.height)<1,'Trailer and Watchlist must share dimensions');
     const watchlist=page.locator('#film-profile-actions [data-action="watchlist"]');
-    const outline=await watchlist.evaluate(el=>{const s=getComputedStyle(el);return {blur:s.backdropFilter||s.webkitBackdropFilter||'none',shadow:s.boxShadow,border:s.borderBottomWidth};});
+    // WebKit can report empty styles while the button is re-rendered as the page becomes interactive; read once they're in.
+    let outline;for(let t=0;t<30;t++){outline=await watchlist.evaluate(el=>{const s=getComputedStyle(el);return {blur:s.backdropFilter||s.webkitBackdropFilter||'none',shadow:s.boxShadow,border:s.borderBottomWidth};});if(outline.shadow&&outline.border)break;await page.waitForTimeout(100);}
     assert.equal(outline.blur,'none','film watchlist must not inherit the glass compositor');
     assert.match(outline.shadow,/inset/,'watchlist must have a complete inset outline');
     assert.equal(outline.border,'0px','native border must not compete with the inset outline');
