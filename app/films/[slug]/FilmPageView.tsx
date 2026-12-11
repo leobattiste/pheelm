@@ -20,7 +20,7 @@ import FilmComments from "@/components/FilmComments";
 import { getWatchlistTiles } from "@/lib/community";
 import { filmPageCatalog, toCard } from "@/lib/data";
 import { personInfo, roleLabel } from "@/lib/roles";
-import { countryName, listJoin, moneyLabel, runtimeLabel, trailerEmbed } from "@/lib/format";
+import { countryName, listJoin, moneyLabel, runtimeLabel, tintStyle, trailerEmbed } from "@/lib/format";
 import { SITE_URL } from "@/lib/supabase/config";
 import type { Award, Credit, Role } from "@/lib/types";
 import Row from "@/components/Row";
@@ -92,6 +92,11 @@ export async function FilmPageView({ params }: Params) {
   const directorNames = film.directors.map((d) => d.name);
 
   const runtime = runtimeLabel(film.runtime);
+  // A wide frame behind the header; TMDB serves a smaller one to phones.
+  const backdrop = film.backdrop_url ?? film.stills?.[0] ?? null;
+  const backdropSet = backdrop?.includes("image.tmdb.org/t/p/")
+    ? ["w780", "w1280"].map((w) => `${backdrop.replace(/\/t\/p\/[^/]+\//, `/t/p/${w}/`)} ${w.slice(1)}w`).join(", ")
+    : undefined;
 
   // Cast and crew, one group per job: Director(s), Writer(s), and so on, then the cast by billing.
   // Someone with two jobs appears under each. The first few of the cast show; the rest sit behind "Show all".
@@ -158,11 +163,23 @@ export async function FilmPageView({ params }: Params) {
 
         <Breadcrumbs silent parent="Films" href="/films" current={film.title} currentHref={filmPath(film.slug, film.directors)} />
 
-        <header className="person-head film-profile-head">
+        <header className={`film-profile-head${backdrop ? " has-backdrop" : ""}`} style={tintStyle(film.color)}>
+          <div className="film-backdrop" aria-hidden="true">
+            {backdrop && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={backdrop} srcSet={backdropSet} sizes="100vw" alt="" fetchPriority="high" decoding="async" />
+            )}
+          </div>
           <Poster title={film.title} year={film.year} directors={directorNames} src={film.poster_url} sizes="(min-width: 900px) 180px, (min-width: 640px) 140px, 96px" priority hero />
           <div className="person-text">
             <h1 id="film-title">{film.title}</h1>
             {film.directors.length > 0 && <p className="person-roles">Directed by {film.directors.map((director, i) => <span key={director.id}>{i > 0 && ", "}<Link href={`/${anyDirector.has(director.id) ? "directors" : "people"}/${director.slug}`}>{director.name}</Link></span>)}</p>}
+            <ul className="film-meta" aria-label="At a glance">
+              <li><Link href={`/films?decade=${decade * 10}s`}>{film.year}</Link></li>
+              {runtime && <li>{runtime}</li>}
+              {film.certification && <li className="film-cert">{film.certification}</li>}
+              {film.genres.slice(0, 3).map((g) => <li key={g} className="film-genre"><Link href={`/films?genre=${encodeURIComponent(g)}`}>{g}</Link></li>)}
+            </ul>
           </div>
         </header>
         <div id="film-profile-actions" className="film-actions film-profile-actions">
