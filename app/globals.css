@@ -2731,7 +2731,7 @@ html[data-chrome="app"] .welcome-foot {
  backdrop-filter: var(--glass-filter);
 }
 :root:root .watched-films-dialog .film-card > a { text-decoration: none; }
-:root:root .director-card .portrait { border-radius: 8px; }
+:root:root .director-card .portrait { border-radius: var(--r-media); }
 
 /* Tab labels stay aligned in every interaction state; only their material changes. */
 :root:root :is(.tabs, .profile-tabs, .admin-subtabs, .feed-tabs) {
