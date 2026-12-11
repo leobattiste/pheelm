@@ -60,7 +60,7 @@ try {
         }
       }
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${path}: horizontal overflow at ${width}`);
-      assert.deepEqual(errors,[]);
+      assert.deepEqual(errors.filter(e=>!/access control checks/.test(e)),[]); // WebKit reports blocked Sentry uploads as page errors
       if(width===390&&(path==='/films'||path==='/films/test-film'))await page.screenshot({path:'/tmp/bottom-controls-'+(path==='/films'?'list':'film')+'.png'});
       await page.close();
     }
