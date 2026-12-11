@@ -647,7 +647,12 @@ main { width: 100%; }
 .director-card-name { overflow: hidden; color: var(--ink); font-size: var(--t-lg); font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; text-overflow: ellipsis; white-space: nowrap; }
 .director-card-meta { overflow: hidden; color: var(--muted); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
 /* An empty slot in the fan when a director has fewer than three films here. */
-.collection-fan .poster-empty { background: var(--raised); box-shadow: none; }
+/* A card with fewer than three films fills the row with quiet placeholder frames. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .collection-fan .poster-empty {
+  background: color-mix(in srgb, var(--ink) 6%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent) !important;
+  border: 0 !important;
+}
 /* Director cards in a home-page row get the same width as a collection card. */
 .row-track:has(.director-card) { grid-auto-columns: 82%; }
 @media (min-width: 640px) { .row-track:has(.director-card) { grid-auto-columns: 46%; } }
@@ -3926,7 +3931,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
   border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; box-shadow: none !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
 }
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .film-card .poster:has(img), html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .collection-fan .poster { background-color: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .film-card .poster:has(img), html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .collection-fan .poster:not(.poster-empty) { background-color: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .film-card .poster { border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; box-shadow: none !important; }
 
 /* ---- Inside a blurred layer (sheets, modals, ⋯ menus, search, toasts) controls have no background: the layer is the glass ---- */
