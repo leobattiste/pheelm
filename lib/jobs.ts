@@ -12,7 +12,7 @@ import type { WatchOption } from "@/lib/types";
  * at a time; `cursor` is the last id handled, so a job picks up where it stopped. The worker
  * (/api/internal/jobs, every minute while something runs) and the Start button both call runJobs.
  */
-export type JobKind = "posters" | "synopses" | "credits" | "people" | "awards" | "watch" | "extras" | "changes";
+export type JobKind = "posters" | "synopses" | "backdrops" | "credits" | "people" | "awards" | "watch" | "extras" | "changes";
 export type Job = {
   id: string; kind: JobKind; status: "running" | "done" | "stopped" | "failed"; cursor: string | null;
   total: number; processed: number; changed: number; failed: number; last_error: string | null;
@@ -32,6 +32,7 @@ type Kind = {
 };
 
 const BLANK = (column: string) => `${column}.is.null,${column}.eq.`;
+const NO_STILLS = "stills.is.null,stills.eq.{}";
 // The next slice after the cursor, in id order.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const after = (q: any, cursor: string | null) => (cursor ? q.gt("id", cursor) : q) as Promise<{ data: any[] | null; error: Error | null }>;
@@ -89,6 +90,19 @@ export const JOBS: Record<JobKind, Kind> = {
       return done(rows, 10, cursor, await inGroups(rows, 5, async (f) => {
         await importFilm(db, f.id);
         return !!(await db.from("films").select("synopsis").eq("id", f.id).single()).data?.synopsis;
+      }));
+    },
+  },
+  backdrops: {
+    label: "Fill missing stills", summary: "For films with no wide still, takes TMDB's backdrop for the top of the film page. Anything already set is kept.", unit: "filled", tmdb: true,
+    remaining: async (db) => (await db.from("films").select("id", { count: "exact", head: true }).or(BLANK("backdrop_url")).or(NO_STILLS).not("tmdb_id", "is", null)).count ?? 0,
+    batch: async (db, cursor) => {
+      const { data, error } = await after(db.from("films").select("id").or(BLANK("backdrop_url")).or(NO_STILLS).not("tmdb_id", "is", null).order("id").limit(10), cursor);
+      if (error) throw error;
+      const rows = data ?? [];
+      return done(rows, 10, cursor, await inGroups(rows, 5, async (f) => {
+        await importFilm(db, f.id);
+        return !!(await db.from("films").select("backdrop_url").eq("id", f.id).single()).data?.backdrop_url;
       }));
     },
   },
