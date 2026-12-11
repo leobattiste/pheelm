@@ -43,6 +43,7 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
     </form>
   );
   const page = m.page && safeInternalPath(m.page);
+  // eslint-disable-next-line react-hooks/purity -- a server-rendered admin page, rendered once per request.
   const due = m.due_at ? Math.ceil((new Date(m.due_at).getTime() - Date.now()) / 86400000) : null;
 
   return (

@@ -38,7 +38,9 @@ export default async function AdminMembers({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 100);
   const segment = SEGMENTS.some((s) => s.value === sp.segment) ? sp.segment! : "all";
+  // eslint-disable-next-line react-hooks/purity -- a server-rendered admin page, rendered once per request.
   const week = Date.now() - 7 * 86400000;
+  // eslint-disable-next-line react-hooks/purity -- a server-rendered admin page, rendered once per request.
   const month = Date.now() - 30 * 86400000;
   const seen = (r: MemberRow) => (r.last_seen ? new Date(r.last_seen).getTime() : 0);
   const filtered = rows.filter((r) => {

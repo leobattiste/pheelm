@@ -52,7 +52,6 @@ export default function Tabs({ tabs, showIcons = false }: { showIcons?: boolean;
             role="tab"
             className="chip"
             aria-selected={t.id === active}
-            aria-pressed={t.id === active}
             aria-controls={`panel-${t.id}`}
             tabIndex={t.id === active ? 0 : -1}
             onClick={() => choose(t.id)}

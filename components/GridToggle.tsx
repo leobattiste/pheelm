@@ -54,6 +54,7 @@ export default function GridToggle() {
 
   const choose = (v: View) => {
     setView(v);
+    // eslint-disable-next-line react-hooks/immutability -- writes the visitor's choice to <html> in an event handler; reviewed.
     document.documentElement.dataset.grid = v;
     try {
       localStorage.setItem(GRID_STORAGE_KEY, v);

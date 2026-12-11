@@ -20,7 +20,8 @@ export async function importFilm(db: SupabaseClient, filmId: string, prefetched?
   let tmdbId: number | null = film.tmdb_id;
   if (!tmdbId) {
     const { data: dirs } = await db.from("credits").select("people(name)").eq("film_id", filmId).eq("role", "director");
-    const names = (dirs ?? []).map((d: any) => d.people?.name).filter(Boolean);
+    // Supabase types the joined person as a list, but each row has one person.
+    const names = (dirs ?? []).map((d) => (d.people as unknown as { name?: string } | null)?.name).filter((n): n is string => !!n);
     tmdbId = await findMovie(film.original_title || film.title, film.year, names);
     if (!tmdbId && film.original_title) tmdbId = await findMovie(film.title, film.year, names);
     if (!tmdbId) throw new Error(`Couldn't find a confident match for ${film.title} on TMDB. Paste its TMDB id in the editor.`);
@@ -158,9 +159,9 @@ async function addToCollection(db: SupabaseClient, filmId: string, collectionId?
  * they're best known for, IMDb and Instagram, and a portrait. Anything already written stays.
  * Before supabase/archive/people-details.sql has run, only the older fields (bio, birth year, portrait) fill.
  */
-export async function fillPerson(db: SupabaseClient, person: Record<string, any>) {
+export async function fillPerson(db: SupabaseClient, person: Record<string, unknown>) {
   if (!person.tmdb_id) return false;
-  const d = await getPersonDetails(person.tmdb_id);
+  const d = await getPersonDetails(person.tmdb_id as number);
   const patch: Record<string, unknown> = {};
   const set = (key: string, value: unknown) => { if (!person[key] && value) patch[key] = value; };
   set("bio", d.bio?.split("\n\n").slice(0, 4).join("\n\n"));
@@ -208,7 +209,7 @@ async function savePeople(db: SupabaseClient, filmId: string, m: ImportedFilm) {
     db.from("credits").select("person_id, role").eq("film_id", filmId),
   ]);
   const idFor = new Map<number, string>((byTmdb ?? []).map((p) => [p.tmdb_id, p.id]));
-  const rows: Record<string, any>[] = [...(byTmdb ?? [])];
+  const rows: Record<string, unknown>[] = [...(byTmdb ?? [])];
 
   // Not matched by TMDB id: try their name, the way the starter catalog was made.
   const unmatched = ids.filter((id) => !idFor.has(id));

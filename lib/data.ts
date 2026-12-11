@@ -59,7 +59,8 @@ async function withSlot<T>(run: () => PromiseLike<T>): Promise<T> {
  */
 export const READ_TRIES = 5;
 export const RETRY_WAIT_MS = 1_500;
-async function readAll<T>(db: SupabaseClient, table: string, filter?: (q: any) => any): Promise<T[]> {
+type ReadQuery = ReturnType<ReturnType<SupabaseClient["from"]>["select"]>;
+async function readAll<T>(db: SupabaseClient, table: string, filter?: (q: ReadQuery) => ReadQuery): Promise<T[]> {
   const once = (from: number, count: boolean) => withSlot(() => {
     let q = db.from(table).select("*", count ? { count: "exact" } : undefined);
     for (const column of ORDER[table] ?? ["id"]) q = q.order(column);

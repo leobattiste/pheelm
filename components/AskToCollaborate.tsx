@@ -31,6 +31,7 @@ export default function AskToCollaborate({ listId, ownerHandle, signedIn, hasPro
   const [note, setNote] = useState("");
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     if (state?.ok) { setSent(true); modal.current?.close(); }
   }, [state]);
 

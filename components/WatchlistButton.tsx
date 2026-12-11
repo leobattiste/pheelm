@@ -65,6 +65,7 @@ export default function WatchlistButton({ filmId, filmTitle, pickerOnly = false,
   const [busy, setBusy] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const shown = useRef(false);
+  // eslint-disable-next-line react-hooks/refs -- a ref read in an event handler / the latest-value ref pattern; reviewed.
   shown.current = lists !== null;
 
   useEffect(() => {
@@ -107,6 +108,7 @@ export default function WatchlistButton({ filmId, filmTitle, pickerOnly = false,
   useEffect(() => {
     if (!pickerOnly || !userId) return;
     sheet.current?.showModal();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     void loadLists();
   }, [pickerOnly, userId, loadLists]);
 

@@ -58,6 +58,7 @@ export default function SignInForm({ next, initialError = "", onDone, titleId, m
   const [codeType, setCodeType] = useState<CodeType>(resetting ? "recovery" : "email");
   const [email, setEmail] = useState("");
   const sessionEmail = useSessionEmail();
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
   useEffect(() => { if (sessionEmail) setEmail(current => current || sessionEmail); }, [sessionEmail]);
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);

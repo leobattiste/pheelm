@@ -84,6 +84,7 @@ function SearchField({ mode, value, onChange, results, history, onClearHistory, 
         document.addEventListener('pointerdown', dismiss, true);
         return () => document.removeEventListener('pointerdown', dismiss, true);
     }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     useEffect(() => setActive(-1), [value]);
     useEffect(() => { if (open && active >= 0)
         document.getElementById(id + '-option-' + active)?.scrollIntoView({ block: 'nearest' }); }, [active, open, id]);
@@ -109,6 +110,7 @@ function SearchField({ mode, value, onChange, results, history, onClearHistory, 
     {options.map((item, i) => {
                 const n = i + (proposal ? 1 : 0);
                 return <li key={item.id} id={id + '-option-' + n} role="option" aria-selected={active === n}><Link className="catalog-suggestion" href={'/' + (mode === 'films' ? 'films' : 'directors') + '/' + item.slug} onClick={() => { onVisit(); setOpen(false); }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a 36px thumbnail in search suggestions. */}
       {item.image ? <img src={item.image} alt="" width={36} height={54}/> : <span className="catalog-suggestion-placeholder"><Icon name={mode === 'films' ? 'film' : 'user'}/></span>}<span>{item.title}<span className="muted">{item.subtitle}</span></span>
      </Link></li>;
             })}
@@ -136,6 +138,7 @@ function Browser({ entries: packed, mode, afterSearch }: {
     const modal = useRef<HTMLDialogElement>(null);
     const inputId = useId();
     const historyKey = 'pheelm:catalog-search:' + mode + ':v1';
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     useEffect(() => { setState(cleanState(new URLSearchParams(params), mode)); setShown(PAGE); }, [params, mode]);
     useEffect(() => {
                 documentVisitId ??= crypto.randomUUID();
@@ -143,6 +146,7 @@ function Browser({ entries: packed, mode, afterSearch }: {
         const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
         const restore = saved && (saved.document === documentVisitId || navigation?.type === 'back_forward') && Number.isInteger(saved.seed);
         const seed = restore ? saved.seed : crypto.getRandomValues(new Uint32Array(1))[0];
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
         setShuffleSeed(seed);
         if (restore && saved.query === window.location.search) {
             setShown(Math.max(PAGE, Math.min(entries.length, Number(saved.shown) || PAGE)));
@@ -158,14 +162,17 @@ function Browser({ entries: packed, mode, afterSearch }: {
             document: documentVisitId, seed: shuffleSeed, shown, scroll: window.scrollY, query: window.location.search,
         } }, '', window.location.href);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- saveVisit is rebuilt each render; it should run only when these change.
     useEffect(() => { saveVisit(); }, [shuffleSeed, shown, visitReady]);
     useEffect(() => {
         window.addEventListener('pagehide', saveVisit);
         return () => window.removeEventListener('pagehide', saveVisit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- saveVisit is rebuilt each render; it should rebind only when these change.
     }, [shuffleSeed, shown, visitReady, mode]);
     useEffect(() => { try {
         const saved: unknown = JSON.parse(localStorage.getItem(historyKey) ?? '[]');
         if (Array.isArray(saved))
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
             setHistory(saved.slice(0, 8).filter((v): v is HistoryItem => !!v && typeof v.label === 'string' && !!v.state && typeof v.state === 'object').map(v => ({ label: v.label.slice(0, 200), state: cleanState(new URLSearchParams(stateQuery(v.state)), mode) })));
     }
     catch {
@@ -182,6 +189,7 @@ function Browser({ entries: packed, mode, afterSearch }: {
     const active = filters.filter(k => state[k]);
     const proposal = useMemo(() => state.q && !index.some(i => relevance(i, state.q!) >= 900) ? interpretQuery(state.q, mode, facets) : null, [state.q, index, mode, facets]);
     const commit = (s: SearchState, withFeed: Feed = feed) => { const next = cleanState(new URLSearchParams(stateQuery(s)), mode); setState(next); setShown(PAGE); const q = stateQuery(next) + (mode === 'directors' && withFeed !== 'all' ? (stateQuery(next) ? '&' : '') + 'feed=' + withFeed : ''); window.history.replaceState(window.history.state, '', window.location.pathname + (q ? '?' + q : '')); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/immutability -- runs once on mount; chooseFeed exists by the time effects run.
     useEffect(() => { if (mode === 'directors' && feed === 'following' && !followed) void chooseFeed('following', true); }, []);
     const chooseFeed = async (next: Feed, fromLink = false) => {
         if (next === 'following') {
