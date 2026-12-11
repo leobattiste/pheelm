@@ -981,7 +981,7 @@ main:has(.feature) { margin-top: calc(var(--header) * -1); }
 .film-backdrop::after { content: ""; position: absolute; inset: 0;
   background:
     linear-gradient(to top, var(--bg) 4%, color-mix(in srgb, var(--bg) 82%, transparent) 38%, transparent 78%),
-    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 55%, transparent), transparent 22%),
+    linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 12%, color-mix(in srgb, var(--bg) 25%, transparent) 26%, transparent 40%),
     color-mix(in srgb, var(--tint, transparent) 14%, transparent); }
 @keyframes hero-in { from { opacity: 0; transform: scale(1.04); } }
 .film-profile-head > .poster { box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.06); }
