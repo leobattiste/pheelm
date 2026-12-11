@@ -127,7 +127,7 @@ function Browser({ entries: packed, mode, afterSearch }: {
     const params = useSearchParams().toString();
     const [state, setState] = useState<SearchState>(() => cleanState(new URLSearchParams(params), mode));
     const [shown, setShown] = useState(PAGE);
-    const [feed, setFeed] = useState<Feed>(() => { const f = new URLSearchParams(params).get('feed'); return f === 'featured' || f === 'following' ? f : 'all'; });
+    const [feed, setFeed] = useState<Feed>(() => { const f = new URLSearchParams(params).get('feed'); return f === 'following' ? f : 'all'; });
     const [followed, setFollowed] = useState<Set<string> | null>(null);
     const [shuffleSeed, setShuffleSeed] = useState(0);
     const [visitReady, setVisitReady] = useState(false);
@@ -264,7 +264,7 @@ function Browser({ entries: packed, mode, afterSearch }: {
    <div className="modal-body">
     {mode === 'directors' && <fieldset className="filter-field feed-choice">
      <legend>Show</legend>
-     <div className="chip-row filter-choices">{FEEDS.map(o => <button key={o.value} type="button" className="button ghost" aria-pressed={feed === o.value} onClick={() => chooseFeed(o.value)}>{o.label}</button>)}</div>
+     <div className="chip-row filter-choices">{FEEDS.filter(o => o.value !== 'featured').map(o => <button key={o.value} type="button" className="button ghost" aria-pressed={feed === o.value} onClick={() => chooseFeed(o.value)}>{o.label}</button>)}</div>
     </fieldset>}
     <FilterSelect label="Sort by" value={state.sort ?? sortDefault} onChange={e => set('sort', e.target.value)}>{SORTS[mode].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</FilterSelect>
     {filters.map(k => ['year', 'from', 'to', 'minRuntime', 'maxRuntime'].includes(k) ? <label key={k} className="field filter-field">{titles[k]}<input type="number" inputMode="numeric" min={k === 'minRuntime' || k === 'maxRuntime' ? 1 : 1890} max={k === 'minRuntime' || k === 'maxRuntime' ? 9999 : 2199} key={k + ':' + (state[k] ?? '')} defaultValue={state[k] ?? ''} onBlur={e => set(k, e.target.value)} onKeyDown={e => { if (e.key === 'Enter')

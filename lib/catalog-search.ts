@@ -46,7 +46,7 @@ export type SearchState = Partial<Record<SearchKey, string>>;
 export type SearchMode = 'films' | 'directors';
 /** In the order they appear in the Filters sheet, after Sort by. */
 export const FILM_FILTERS: SearchKey[] = ['genre', 'type', 'country', 'decade', 'language', 'provider', 'theme', 'rating', 'studio', 'series'];
-export const DIRECTOR_FILTERS: SearchKey[] = ['country', 'decade', 'type', 'min'];
+export const DIRECTOR_FILTERS: SearchKey[] = ['country', 'decade', 'type'];
 export const TYPE_LABELS: Record<string, string> = { feature: 'Feature', documentary: 'Documentary', short: 'Short', animation: 'Animation' };
 export const SORTS: Record<SearchMode, [
     string,
