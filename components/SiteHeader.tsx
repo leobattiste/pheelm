@@ -26,14 +26,18 @@ export default function SiteHeader() {
   const current = (href: string) => (pathname === href || pathname.startsWith(href + "/") ? "page" : undefined);
 
   // Which kind of page this is (set before paint on the first load, then on every navigation).
-  // Menu icons draw at different widths inside their 24px box; line up their right edges.
+  // Menu icons draw at different widths inside their 24px box. Films and Watchlists keep their right
+  // edges lined up; every other link icon is centred on one line. The Grid buttons are left alone.
   useEffect(() => {
     if (!open) return;
-    menu.current?.querySelectorAll<SVGSVGElement>(".menu-more svg").forEach((svg) => {
+    menu.current?.querySelectorAll<SVGSVGElement>(".menu-more a > svg, .menu-more-button > svg").forEach((svg) => {
       try {
         const box = svg.getBBox();
-        const scale = svg.getBoundingClientRect().width / (svg.viewBox.baseVal?.width || 24);
-        svg.style.transform = `translateX(${((svg.viewBox.baseVal?.width || 24) - 1.5 - (box.x + box.width)) * scale}px)`;
+        const w = svg.viewBox.baseVal?.width || 24;
+        const scale = svg.getBoundingClientRect().width / w;
+        const keep = svg.closest("a")?.matches('[href="/films"], [href="/watchlists"]');
+        const shift = keep ? w - 1.5 - (box.x + box.width) : w / 2 - (box.x + box.width / 2);
+        svg.style.transform = `translateX(${shift * scale}px)`;
       } catch {}
     });
   }, [open]);
