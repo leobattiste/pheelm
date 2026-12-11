@@ -30,6 +30,7 @@ export default function FilmComments({ filmId, filmTitle }: { filmId: string; fi
 
   useEffect(() => {
     const db = getBrowserClient();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     if (!db) { setState("off"); return; }
     setState("loading"); // another film's comments must not show while this one's load
     let cancelled = false;

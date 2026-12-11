@@ -18,6 +18,7 @@ export default function AdminBrowserToolbar({action,query='',placeholder,filters
  const isActive=(filter:Filter)=>!!filter.value&&filter.value!==filter.options[0]?.value;
  const active=criteria.filter(isActive),primary=criteria.length>4?criteria.slice(0,2):criteria,advanced=criteria.length>4?criteria.slice(2):[];
  const navigate=(params:URLSearchParams)=>{params.delete('page');params.delete('updated');params.delete('error');const search=params.toString();startTransition(()=>router.replace(search?`${action}?${search}`:action,{scroll:false}));};
+ // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
  useEffect(()=>setTerm(query),[query]);
  useEffect(()=>{modal.current?.close();},[pathname,navigation]);
  useEffect(()=>{

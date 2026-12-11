@@ -50,6 +50,7 @@ export default function PhotoZoom() {
 
   return (
     <dialog ref={dialog} className="photo-zoom" aria-label={photo?.alt ? `${photo.alt}, bigger` : "Photo"} onClick={() => dialog.current?.close()} onClose={() => setPhoto(null)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- the enlarged copy of a photo already on the page. */}
       {photo && <img src={photo.src} alt={photo.alt} />}
       <button type="button" className="icon-button photo-zoom-close" aria-label="Close photo" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
     </dialog>

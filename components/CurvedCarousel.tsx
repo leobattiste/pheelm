@@ -491,6 +491,7 @@ export default function CurvedLensCarousel({
       <style>{CSS}</style>
       {bare ? null : <div className="clc-glow" aria-hidden="true" />}
       <canvas ref={canvasRef} className="clc-canvas" aria-hidden="true" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- shown only when WebGL is unavailable. */}
       {noGL ? <img className="clc-fallback" src={slide.image} alt={slide.alt ?? slide.title} /> : null}
       {bare ? null : <div className="clc-grain" aria-hidden="true" />}
       {label ? (

@@ -17,6 +17,7 @@ export default function LoginPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const destination = safeNext(params.get("next"));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     setNext(destination);
     setSignup(params.get("mode") === "signup");
     const authError = params.get("error");

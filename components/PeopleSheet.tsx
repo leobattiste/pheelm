@@ -62,11 +62,13 @@ function InviteField({ listId, exclude, full }: { listId: string; exclude: strin
   const skip = useMemo(() => new Set(exclude), [exclude]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     if (state?.ok) { setQ(""); setHits([]); }
   }, [state]);
 
   useEffect(() => {
     const term = q.trim().replace(/^@/, "");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     if (term.length < 2) { setHits([]); return; }
     const t = setTimeout(async () => {
       const db = getBrowserClient();

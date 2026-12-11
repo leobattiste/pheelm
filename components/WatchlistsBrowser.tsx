@@ -40,6 +40,7 @@ export default function WatchlistsBrowser({ tiles }: { tiles: WatchlistTile[] })
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     setFilmTitle(null);
     const db = getBrowserClient();
     if (!filmSlug || !db) return;

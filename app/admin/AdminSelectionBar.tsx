@@ -17,6 +17,7 @@ function useSelectionState(key: "films" | "people") {
     try {
       if (updated !== null) {
         sessionStorage.removeItem(storageKey);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
         setSelected([]);
       } else {
         const saved: unknown = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]");

@@ -21,7 +21,9 @@ export default function FeatureGrid({ features }: { features: HomeFeature[] }) {
               <p className="hf-panel-intro">{f.intro}</p>
             </div>
             <figure className="hf-stage">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size screenshot, not a poster. */}
               <img className="shot-dark" src={`/home/${f.shot}-dark.webp`} alt={f.alt} width={1600} height={1600} loading="lazy" decoding="async" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size screenshot, not a poster. */}
               <img className="shot-light" src={`/home/${f.shot}-light.webp`} alt={f.alt} width={1600} height={1600} loading="lazy" decoding="async" />
             </figure>
           </li>

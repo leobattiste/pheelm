@@ -15,7 +15,8 @@ const DETAIL_LABELS: [string, string][] = [
 ];
 type Cast = { name: string; role: string; character: string | null; photo: string | null; bio: string | null; born: string | null; birthplace: string | null; instagram: string | null; website: string | null };
 type Dir = { name: string; photo: string | null; bio: string | null; born: string | null; died: string | null; birthplace: string | null; instagram: string | null; website: string | null; awards: string | null };
-const Img = ({ url }: { url: string }) => <a href={url} target="_blank" rel="noopener noreferrer">{/* eslint-disable-next-line @next/next/no-img-element -- an admin's preview of a member's upload. */}<img src={url} alt="" style={{ height: 64, width: "auto", borderRadius: 6, marginRight: 6 }} /></a>;
+// eslint-disable-next-line @next/next/no-img-element -- an admin's preview of a member's upload.
+const Img = ({ url }: { url: string }) => <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="" style={{ height: 64, width: "auto", borderRadius: 6, marginRight: 6 }} /></a>;
 type Submission = {
   id: string; user_id: string | null; title: string; director: string | null; year: number | null; link: string | null; note: string | null;
   status: string; film_id: string | null; created_at: string; reviewed_at: string | null; review_note: string | null; kind: string | null;

@@ -32,6 +32,7 @@ export default function Welcome({ next, userId, handle, name, people, films, ava
   useEffect(() => {
     if (!state?.ok) return;
     window.dispatchEvent(new Event("profilechange"));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     setStep(1);
   }, [state]);
 

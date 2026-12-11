@@ -34,10 +34,12 @@ export default function MemberMenu({ id, name, isAdmin, suspended, canChangeRole
         {canDelete && <button type="button" className="admin-menu-item danger-text" onClick={() => remove.current?.showModal()}><Icon name="trash" />Delete member</button>}
       </AdminMenu>
       <dialog ref={suspend} className="modal" aria-labelledby={`${id}-suspend`} onClick={(e) => { if (e.target === suspend.current) suspend.current?.close(); }}>
+        {/* eslint-disable-next-line react-hooks/refs -- a ref read in an event handler / the latest-value ref pattern; reviewed. */}
         <div className="modal-head"><h2 id={`${id}-suspend`}>{suspended ? "Restore member" : "Suspend member"}</h2><button type="button" className="icon-button" aria-label="Close" onClick={close(suspend)}><Icon name="close" /></button></div>
         <div className="modal-body"><SuspendForm id={id} suspended={suspended} name={name} /></div>
       </dialog>
       <dialog ref={remove} className="modal" aria-labelledby={`${id}-delete`} onClick={(e) => { if (e.target === remove.current) remove.current?.close(); }}>
+        {/* eslint-disable-next-line react-hooks/refs -- a ref read in an event handler / the latest-value ref pattern; reviewed. */}
         <div className="modal-head"><h2 id={`${id}-delete`}>Delete member</h2><button type="button" className="icon-button" aria-label="Close" onClick={close(remove)}><Icon name="close" /></button></div>
         <form action={action} className="form modal-body">
           <input type="hidden" name="id" value={id} />

@@ -37,6 +37,7 @@ export default function ThemeToggle() {
     try {
       localStorage.setItem("theme", t);
     } catch {}
+    // eslint-disable-next-line react-hooks/immutability -- writes the visitor's choice to <html> in an event handler; reviewed.
     document.documentElement.dataset.theme = t;
     window.dispatchEvent(new Event("themechange"));
   };

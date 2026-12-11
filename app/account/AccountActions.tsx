@@ -15,6 +15,7 @@ export function SignOutEverywhere() {
     const { error } = await db.auth.signOut({ scope: "global" });
     if (error) { toast.error("Couldn’t sign out everywhere. Try again."); setBusy(false); return; }
     toastNext("Signed out everywhere");
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose (fresh session state); reviewed.
     window.location.assign("/");
   };
   return <div className="form"><button type="button" className="button" onClick={run} disabled={busy}>{busy ? "Signing out…" : "Sign out everywhere"}</button></div>;

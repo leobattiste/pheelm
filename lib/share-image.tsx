@@ -44,6 +44,7 @@ export async function shareImage(input:ShareImage){
     </div>
    </div>
    <div style={{display:'flex',width:334,height:502,flexShrink:0,borderRadius:18,overflow:'hidden',border:'1px solid #333333',background:'#191919',alignItems:'center',justifyContent:'center'}}>
+    {/* eslint-disable-next-line @next/next/no-img-element -- drawn by the share-image renderer, not the page. */}
     {image?<img src={image} width={334} height={502} alt="" style={{objectFit:'cover'}}/>:<div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:32}}><OgWordmark size={64}/><div style={{display:'flex',fontSize:18,color:'#a8a8a8'}}>Made for the love of cinema.</div></div>}
    </div>
   </div>,

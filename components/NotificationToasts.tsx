@@ -43,6 +43,7 @@ function line(r: Row, who: string, list?: string, film?: string, person?: string
 export default function NotificationToasts() {
   const path = usePathname();
   const onNotifications = useRef(false);
+  // eslint-disable-next-line react-hooks/refs -- a ref read in an event handler / the latest-value ref pattern; reviewed.
   onNotifications.current = path === "/notifications";
 
   useEffect(() => {

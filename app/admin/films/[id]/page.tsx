@@ -26,7 +26,8 @@ export default async function EditFilm({ params }: { params: Promise<{ id: strin
   if (!film) notFound();
 
   const creditText = (credits ?? [])
-    .map((c: any) => `${c.role}: ${c.people?.name}${c.character ? ` as ${c.character}` : ""}`)
+    // Supabase types the joined person as a list, but a credit has one person.
+    .map((c) => `${c.role}: ${(c.people as unknown as { name?: string } | null)?.name}${c.character ? ` as ${c.character}` : ""}`)
     .join("\n");
 
   return (

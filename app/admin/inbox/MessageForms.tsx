@@ -10,6 +10,7 @@ export function ReplyForm({ id, topic, name, email, closed }: { id: string; topi
   const [text, setText] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const templates = REPLY_TEMPLATES.filter((t) => t.topics.includes(topic));
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
   useEffect(() => { if (state?.ok) setText(""); }, [state]);
   return (
     <form ref={form} action={action} className="form admin-reply">

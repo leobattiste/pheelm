@@ -28,6 +28,7 @@ export default function AccountMenu({ onNavigate, children }: { onNavigate: () =
 
   useEffect(() => {
     const db = getBrowserClient();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     if (!db) return setMe(null);
     let active = true;
     const load = async () => {

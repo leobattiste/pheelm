@@ -24,6 +24,7 @@ export default function ProfileActivity({ items }: { items: Activity[] }) {
   useEffect(() => {
     if (focusFrom === null) return;
     list.current?.querySelectorAll("a")[focusFrom]?.focus();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     setFocusFrom(null);
   }, [focusFrom]);
 

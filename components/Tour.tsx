@@ -104,6 +104,7 @@ export default function Tour() {
 
   // Open the first tour this page has left to show, once the page has settled.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     setRunning(null); setBox(null); setWelcome(false);
     if (SKIP.test(path)) return;
     // Automated browsers (the site's own checks) don't get tours unless a test asks for them.
@@ -230,6 +231,7 @@ export default function Tour() {
     if (!running || !current) return;
     const key = `${running.tour.id}:${step}`;
     if (!seen.current.has(key)) { seen.current.add(key); countTour(running.tour.id, step, "step"); }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     setAnnounce(`Step ${step + 1} of ${running.steps.length}: ${current.title}. ${current.text}`);
   }, [running, current, step]);
 

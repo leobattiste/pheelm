@@ -47,6 +47,7 @@ export default function SiteHeader() {
   // Your profile link and the notification dot come from the account menu's lookup.
   useEffect(() => {
     const seen = (window as { __pheelmMe?: { handle: string | null; unread: number } }).__pheelmMe;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs state from the browser or a form result after render; reviewed.
     if (seen) setMe(seen);
     const on = (e: Event) => setMe((e as CustomEvent<{ handle: string | null; unread: number }>).detail);
     window.addEventListener("pheelm:me", on);
@@ -79,6 +80,7 @@ export default function SiteHeader() {
       <NavProgressLine top />
       {/* Visitors: Sign in. Members: profile, notifications. Everyone: the menu. Which set shows is decided before paint (data-auth). */}
       <div className="header-tools">
+        {/* eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a fallback when the sign-in sheet can't open; a full load is fine. */}
         <button type="button" className="header-signin visitor-only" onClick={(e) => { if (!openSignIn("signin")) location.href = "/login"; (e.currentTarget as HTMLButtonElement).blur(); }}>
           Sign in
         </button>

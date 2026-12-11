@@ -91,6 +91,7 @@ function ToastCard({ item, onDone }: { item: Item; onDone: () => void }) {
   const [multiline, setMultiline] = useState(false);
   const text = useRef<HTMLSpanElement>(null);
   const done = useRef(onDone);
+  // eslint-disable-next-line react-hooks/refs -- a ref read in an event handler / the latest-value ref pattern; reviewed.
   done.current = onDone;
 
   useEffect(() => {

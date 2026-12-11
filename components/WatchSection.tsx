@@ -37,6 +37,7 @@ export default function WatchSection({ watch, title, slug }: { watch: WatchOptio
           <li key={w.provider}>
             <a className="watch-platform" aria-label={`Watch ${title} on ${w.provider}`} href={w.href} target="_blank" rel="noopener noreferrer">
               {w.logo
+                // eslint-disable-next-line @next/next/no-img-element -- a 28px streaming-service logo.
                 ? <img className="service-logo" src={w.logo} alt="" width={28} height={28} loading="lazy" />
                 : <span className="service-logo is-letter" aria-hidden="true">{w.provider.replace(/[^A-Za-z0-9]/g, "").slice(0, 1)}</span>}
               {w.provider}
